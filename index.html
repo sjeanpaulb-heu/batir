@@ -326,6 +326,92 @@ body{background:#efe4cf}
 .ansrow .r{font-size:12px;color:#7a6244;margin-top:5px;padding-top:5px;border-top:1px dashed #ecdfc4}
 .sharebar{margin:6px 0 18px}
 
+/* ================= mission 360 skin ================= */
+:root{
+  --ink:#27251f; --ink-soft:#5b5850; --cream:#f6ead1; --paper:#fbf4e4; --sand:#eadfc4;
+  --terra:#b4552f; --terra-d:#8b3d1f; --ochre:#d9a441; --indigo:#2c4a52;
+  --green:#3f6b4d; --line:rgba(80,112,107,.42); --shadow:0 2px 0 rgba(39,37,31,.10);
+}
+body{background:#182b30;background-image:radial-gradient(120% 70% at 50% 0%,#274247 0%,#182b30 60%)}
+#app{background:var(--cream);box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.top{background:var(--cream);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 9px}
+.brand{font-family:Georgia,serif;font-size:19px;letter-spacing:.14em;color:var(--ink)}
+.brand span{color:var(--terra)}
+.kente{height:4px;background:linear-gradient(90deg,#1f3a35 0 25%,#d9a441 25% 50%,#b4552f 50% 75%,#50706b 75% 100%)}
+.chip{background:var(--paper);border:1px solid var(--line);border-radius:9px;box-shadow:none;font-size:12px;padding:5px 8px;color:var(--ink)}
+.chip.lvl{background:#1f3a35;border-color:#122522;color:#f2d092;border-radius:9px}
+.chip.lvl small{font-size:7px;letter-spacing:.14em;opacity:.8}
+.chip.mots{background:#f7efd9;border-color:rgba(217,164,65,.75)}
+
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.h2t{font-family:Georgia,serif;font-size:24px;letter-spacing:.01em;color:var(--ink)}
+.sub{color:var(--ink-soft);font-size:13px}
+.btn{border-radius:12px;font-weight:700;letter-spacing:.01em}
+.btn.primary{background:#1f3a35;color:#f7efd9;border:1px solid #122522;box-shadow:0 3px 0 #0d1d1b,0 6px 14px rgba(0,0,0,.18)}
+.btn.primary:active{box-shadow:0 1px 0 #0d1d1b;transform:translateY(2px)}
+.btn.ghost{background:var(--paper);border:1px solid var(--line);color:var(--ink);box-shadow:var(--shadow)}
+.linkish{color:#1f3a35;text-decoration-color:rgba(31,58,53,.35)}
+
+.scene-line{background:var(--paper);border:1px solid var(--line);border-left:5px solid #d9a441;border-radius:14px;box-shadow:var(--shadow);padding:11px 13px}
+.scene-line b{font-family:Georgia,serif;font-size:19px;color:var(--ink)}
+.scene-line span{color:var(--ink-soft)}
+.qmeta{color:#50706b;font-size:10.5px;letter-spacing:.14em}
+.prompt{font-family:Georgia,serif;font-size:23px;color:var(--ink)}
+.prompt .gap{color:var(--terra)}
+.pbar i{background:#e6dbc0;height:5px;border-radius:0}
+.pbar i.on{background:#1f3a35}
+.opt{background:#fffdf6;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);font-size:17px;color:var(--ink)}
+.opt.sel{background:#fdf3d9;border-color:#d9a441;box-shadow:inset 0 0 0 1px #d9a441}
+.opt.correct{background:#eaf3e4;border-color:#3f6b4d}
+.opt.wrong{background:#fbeade;border-color:#b4552f}
+#ans{background:#fffdf6;border:1px solid var(--line);border-radius:12px;box-shadow:inset 0 1px 2px rgba(39,37,31,.06)}
+.fb{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);border-left-width:5px}
+.fb.ok{border-left-color:#3f6b4d;background:#f3f7ec}
+.fb.no{border-left-color:#b4552f;background:#fbf1e6}
+.fb .ans{font-family:Georgia,serif;font-size:17px;color:var(--ink)}
+.fb .head{color:var(--ink)}
+.rule{border-top:1px dashed rgba(80,112,107,.5)}
+.rule .lab{color:#b4552f;letter-spacing:.14em}
+.hintbox{background:#f7efd9;border:1px solid rgba(217,164,65,.6);color:#4a463c}
+.spk{background:var(--paper);border:1px solid var(--line);color:#1f3a35}
+
+#stage{background:#c6cfab}
+#stage:after{background:radial-gradient(120% 80% at 50% 42%,rgba(24,43,48,0) 42%,rgba(24,43,48,.42) 100%)}
+#planBtn{background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:10px;box-shadow:0 2px 0 rgba(39,37,31,.16)}
+#hintWalk{background:rgba(31,58,53,.92);border:1px solid #122522;color:#f7efd9;border-radius:9px}
+#joy{background:rgba(246,234,209,.30);border:2px solid rgba(246,234,209,.65);box-shadow:inset 0 0 0 6px rgba(31,58,53,.10)}
+#joy .knob{background:rgba(251,244,228,.95);border:2px solid rgba(80,112,107,.55)}
+#action{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 22px rgba(24,43,48,.35)}
+#action button{border-radius:10px}
+#action .go2{background:#1f3a35;color:#f7efd9;box-shadow:0 3px 0 #0d1d1b}
+#action .build{background:#b4552f;color:#fff7ea;box-shadow:0 3px 0 #8b3d1f}
+#action .soft{background:#f0e4c8;color:var(--ink)}
+.plot2 .lbl{background:rgba(251,244,228,.95);border:1px solid var(--line);border-radius:7px;color:var(--ink);box-shadow:0 2px 0 rgba(39,37,31,.12)}
+.plot2 .cost2{background:rgba(251,244,228,.95);border:1px solid var(--line);border-radius:7px;color:#5b5850}
+.plot2.can .cost2{background:#eaf3e4;border-color:#3f6b4d;color:#2f5a3c}
+
+.ansrow{background:var(--paper);border:1px solid var(--line);border-left:5px solid #3f6b4d;border-radius:14px;box-shadow:var(--shadow)}
+.ansrow.no{border-left-color:#b4552f}
+.ansrow .n{background:#efe3c6;color:#50706b;border-radius:7px;width:24px;height:24px}
+.ansrow .s{font-family:Georgia,serif;font-size:16px}
+.ansrow .g{color:var(--ink-soft)}
+.ansrow .r{border-top:1px dashed rgba(80,112,107,.5);color:#5b5850}
+
+.tabs{background:var(--paper);border-top:1px solid var(--line)}
+.tab{color:#8a8375;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+.tab.on{color:#1f3a35}
+.sheet .inner{background:var(--cream);border-top:1px solid var(--line)}
+.sheet h3{font-family:Georgia,serif;color:var(--ink)}
+.toast{background:#1f3a35;color:#f7efd9;border-radius:10px}
+.field input,#introName{background:#fffdf6;border:1px solid var(--line);border-radius:10px}
+.prow{border-bottom:1px solid rgba(80,112,107,.25)}
+.pbtn{background:#efe3c6;color:var(--ink);border:1px solid var(--line);border-radius:9px}
+.pbtn.on{background:#1f3a35;color:#f7efd9;border-color:#122522}
+.flymots{color:#1f3a35}
+#vnote{background:#fdf5e2;border:1px solid rgba(217,164,65,.7);border-radius:14px}
+#vnote .p1{background:#1f3a35;color:#f7efd9}
+#vnote .p2{background:#efe3c6;color:var(--ink)}
+
 </style>
 </head>
 <body>
@@ -1362,16 +1448,16 @@ function closeSheet(){$('#sheet').classList.remove('on');}
 
 /* ================= town render ================= */
 function groundSVG(){
- let s='<defs><pattern id="grass" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="#cfe0a8"/><circle cx="6" cy="8" r="1.3" fill="#c3d69b"/><circle cx="18" cy="19" r="1.1" fill="#c3d69b"/><path d="M13 4 q1 3 0 5" stroke="#c3d69b" stroke-width="1.2" fill="none"/></pattern>'+
- '<linearGradient id="rd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6d5b0"/><stop offset=".5" stop-color="#f0e3c6"/><stop offset="1" stop-color="#e6d5b0"/></linearGradient></defs>';
+ let s='<defs><pattern id="grass" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="#c6cfab"/><circle cx="6" cy="8" r="1.3" fill="#b7c196"/><circle cx="18" cy="19" r="1.1" fill="#b7c196"/><path d="M13 4 q1 3 0 5" stroke="#c3d69b" stroke-width="1.2" fill="none"/></pattern>'+
+ '<linearGradient id="rd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e3d7b8"/><stop offset=".5" stop-color="#efe5cd"/><stop offset="1" stop-color="#e3d7b8"/></linearGradient></defs>';
  s+='<rect width="'+W+'" height="'+H+'" fill="url(#grass)"/>';
  s+='<rect x="300" y="40" width="120" height="'+(H-80)+'" fill="url(#rd)"/>';
- s+='<path d="M360 60 V'+(H-60)+'" stroke="#d8c39a" stroke-width="3" stroke-dasharray="14 18" fill="none"/>';
- s+='<rect x="294" y="40" width="7" height="'+(H-80)+'" fill="#ddcaa5"/><rect x="419" y="40" width="7" height="'+(H-80)+'" fill="#ddcaa5"/>';
+ s+='<path d="M360 60 V'+(H-60)+'" stroke="#d3c4a0" stroke-width="3" stroke-dasharray="14 18" fill="none"/>';
+ s+='<rect x="294" y="40" width="7" height="'+(H-80)+'" fill="#d8c9a4"/><rect x="419" y="40" width="7" height="'+(H-80)+'" fill="#d8c9a4"/>';
  LAYOUT.forEach(function(p){
-  s+='<rect x="'+(p.x-120)+'" y="'+(p.y-8)+'" width="240" height="66" rx="16" fill="#efe3c7"/>';
-  if(p.x<360)s+='<rect x="'+(p.x+120)+'" y="'+(p.y+16)+'" width="'+(300-(p.x+120))+'" height="26" fill="#efe3c7"/>';
-  else s+='<rect x="420" y="'+(p.y+16)+'" width="'+(p.x-120-420)+'" height="26" fill="#efe3c7"/>';
+  s+='<rect x="'+(p.x-120)+'" y="'+(p.y-8)+'" width="240" height="66" rx="16" fill="#efe6cf"/>';
+  if(p.x<360)s+='<rect x="'+(p.x+120)+'" y="'+(p.y+16)+'" width="'+(300-(p.x+120))+'" height="26" fill="#efe6cf"/>';
+  else s+='<rect x="420" y="'+(p.y+16)+'" width="'+(p.x-120-420)+'" height="26" fill="#efe6cf"/>';
  });
  // street lamps
  [1560,1280,1000,720,440].forEach(function(y,k){
@@ -1391,8 +1477,8 @@ function groundSVG(){
  trees.forEach(function(t){
   s+='<g><ellipse cx="'+t[0]+'" cy="'+(t[1]+4)+'" rx="20" ry="6" fill="rgba(60,80,40,.16)"/>'+
      '<rect x="'+(t[0]-3)+'" y="'+(t[1]-26)+'" width="6" height="28" rx="2" fill="#8a6a3f"/>'+
-     '<circle cx="'+t[0]+'" cy="'+(t[1]-40)+'" r="21" fill="#7aa35c"/><circle cx="'+(t[0]-9)+'" cy="'+(t[1]-34)+'" r="14" fill="#8fb46b"/>'+
-     '<circle cx="'+(t[0]+9)+'" cy="'+(t[1]-46)+'" r="12" fill="#6c9450"/></g>';
+     '<circle cx="'+t[0]+'" cy="'+(t[1]-40)+'" r="21" fill="#6b8a5c"/><circle cx="'+(t[0]-9)+'" cy="'+(t[1]-34)+'" r="14" fill="#7c9a67"/>'+
+     '<circle cx="'+(t[0]+9)+'" cy="'+(t[1]-46)+'" r="12" fill="#5c7a4f"/></g>';
  });
  // fountain in the middle of the street
  s+='<g><ellipse cx="360" cy="912" rx="46" ry="20" fill="rgba(60,80,40,.12)"/>'+
@@ -1416,9 +1502,9 @@ function groundSVG(){
   s+='<ellipse cx="'+p.x+'" cy="'+(p.y+2)+'" rx="90" ry="19" fill="rgba(70,90,40,.15)"/>';
  });
  // hedge around the town
- s+='<g fill="#5f8a4d"><rect x="0" y="0" width="720" height="26" rx="0"/><rect x="0" y="0" width="26" height="1800"/>'+
+ s+='<g fill="#3f5d46"><rect x="0" y="0" width="720" height="26" rx="0"/><rect x="0" y="0" width="26" height="1800"/>'+
     '<rect x="694" y="0" width="26" height="1800"/><rect x="0" y="1774" width="720" height="26"/></g>'+
-    '<g fill="#6f9a5b"><circle cx="12" cy="12" r="14"/><circle cx="708" cy="12" r="14"/><circle cx="12" cy="1788" r="14"/><circle cx="708" cy="1788" r="14"/></g>';
+    '<g fill="#4b6b51"><circle cx="12" cy="12" r="14"/><circle cx="708" cy="12" r="14"/><circle cx="12" cy="1788" r="14"/><circle cx="708" cy="1788" r="14"/></g>';
  s+='<defs><radialGradient id="sun" cx="22%" cy="6%" r="80%"><stop offset="0" stop-color="rgba(255,244,214,.55)"/><stop offset="55%" stop-color="rgba(255,244,214,0)"/></radialGradient></defs>'+
     '<rect width="'+W+'" height="'+H+'" fill="url(#sun)"/>';
  return s;
