@@ -1808,7 +1808,7 @@ function renderQ(){
    '<button class="btn primary small" id="check">Vérifier</button></div>'+
   '<div id="fb"></div>'+
   '<button class="linkish howlink" id="howBtn2">Comment jouer ? · how to play</button>';
- $('#listen').onclick=function(){unlock();speak(it.q.replace('___','euh'),true);};
+ $('#listen').onclick=function(){unlock();speak(it.say,true);};
  $('#howBtn2').onclick=showHowTo;
  let sel=null;
  $('#qcard').querySelectorAll('.opt').forEach(function(o){
