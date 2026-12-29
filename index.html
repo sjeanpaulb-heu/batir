@@ -196,10 +196,10 @@ a{color:var(--terra)}
 .puff{position:absolute;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.55);z-index:4;pointer-events:none;animation:puff .7s ease-out forwards}
 @keyframes puff{from{opacity:.7;transform:scale(.6)}to{opacity:0;transform:scale(1.9) translateY(-6px)}}
 
-#joy{position:absolute;left:18px;bottom:calc(96px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;
+#joy{position:absolute;left:16px;bottom:calc(92px + env(safe-area-inset-bottom));width:104px;height:104px;border-radius:50%;
   background:rgba(255,252,244,.34);border:2px solid rgba(255,252,244,.6);z-index:8;touch-action:none;
   display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
-#joy .knob{width:52px;height:52px;border-radius:50%;background:rgba(255,252,244,.9);border:2px solid rgba(140,110,70,.35);
+#joy .knob{width:46px;height:46px;border-radius:50%;background:rgba(255,252,244,.9);border:2px solid rgba(140,110,70,.35);
   box-shadow:0 3px 8px rgba(60,40,20,.25);transition:transform .05s linear}
 #joy.hide{opacity:.55}
 
@@ -1163,7 +1163,7 @@ const LAYOUT=[
  {id:'clinique',x:165,r:4},{id:'stade',x:555,r:4},
  {id:'mairie',x:165,r:5},{id:'ambassade',x:555,r:5}];
 LAYOUT.forEach(p=>{p.y=ROWS[p.r];p.door={x:p.x,y:p.y+14};});
-const START={x:360,y:1700};
+const START={x:360,y:1690};
 
 /* ================= audio ================= */
 const A={voices:[],spoken:false,ok:null,warned:false,tried:0,ac:null};
@@ -1321,7 +1321,7 @@ function groundSVG(){
     '<rect x="694" y="0" width="26" height="1800"/><rect x="0" y="1774" width="720" height="26"/></g>'+
     '<g fill="#6f9a5b"><circle cx="12" cy="12" r="14"/><circle cx="708" cy="12" r="14"/><circle cx="12" cy="1788" r="14"/><circle cx="708" cy="1788" r="14"/></g>';
  // the town sign at the entrance
- s+='<g transform="translate(360,1778)"><rect x="-2" y="-46" width="4" height="46" fill="#8a6a3f"/>'+
+ s+='<g transform="translate(150,1766)"><rect x="-2" y="-46" width="4" height="46" fill="#8a6a3f"/>'+
     '<rect x="-56" y="-84" width="112" height="42" rx="8" fill="#fffaf0" stroke="#c25b35" stroke-width="3"/>'+
     '<text x="0" y="-56" text-anchor="middle" font-family="Georgia,serif" font-size="18" letter-spacing="3" fill="#8f3d22">BÂTIR</text></g>';
  return s;
