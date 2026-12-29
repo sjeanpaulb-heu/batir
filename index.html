@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#221a14">
+<title>Bâtir — une vie en français</title>
+<meta name="description" content="Chaque jour, cinq phrases. Chaque phrase bâtit ta ville. Un jeu pour apprendre le français en vivant dedans.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c25b35'/><path d='M20 62 L50 30 L80 62 Z' fill='%23f3e4c8'/><rect x='34' y='60' width='32' height='26' fill='%23f3e4c8'/></svg>">
+<style>
+:root{
+  --ink:#241a13; --ink-soft:#6b5847; --cream:#fffaf0; --paper:#fffdf8; --sand:#f3e4c8;
+  --terra:#c25b35; --terra-d:#8f3d22; --ochre:#e3a33c; --indigo:#2f3e6b;
+  --green:#4f7a4b; --line:#e8d8bb; --shadow:0 10px 24px rgba(70,44,20,.14);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:#2b2118; color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; font-size:16px; line-height:1.45;
+}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--cream);display:flex;flex-direction:column;position:relative;overflow-x:hidden}
+.serif{font-family:ui-serif,Georgia,"Times New Roman",serif}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.brand{font-family:ui-serif,Georgia,serif;font-size:19px;letter-spacing:.18em;font-weight:600}
+.brand span{color:var(--terra)}
+.stats{display:flex;gap:8px;font-size:13px;font-weight:600}
+.chip{background:var(--sand);border-radius:999px;padding:5px 10px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.chip b{font-variant-numeric:tabular-nums}
+.kente{height:6px;background:repeating-linear-gradient(90deg,var(--terra) 0 14px,var(--ochre) 14px 24px,var(--indigo) 24px 36px,var(--green) 36px 44px)}
+
+main{flex:1;padding-bottom:6px}
+.screen{display:none;animation:fade .22s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* town */
+.scene{margin:12px 12px 0;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);border:1px solid #e6d2ae;background:#e8d7b4}
+.sky{height:92px;position:relative;background:linear-gradient(#ffd49b,#ffe6bd 55%,#fdf0d6)}
+.sun{position:absolute;right:24px;top:16px;width:30px;height:30px;border-radius:50%;background:#f5ad33;box-shadow:0 0 0 9px rgba(245,173,51,.18)}
+.hill{position:absolute;bottom:-2px;border-radius:50% 50% 0 0}
+.h1{left:-30px;width:190px;height:56px;background:#cbdda9}
+.h2{right:-40px;width:220px;height:46px;background:#bcd39a}
+.bird{position:absolute;font-size:9px;color:#9a7b52;opacity:.55}
+.ground{position:relative;padding:9px;background:linear-gradient(#e9d9b7,#dfcaa2)}
+.ground:before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.16) 0 2px,transparent 2px 13px);opacity:.6;pointer-events:none}
+.plots{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.plot{position:relative;aspect-ratio:1/1;border:0;padding:0;background:transparent;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;border-radius:14px;transition:transform .15s ease}
+.plot:active{transform:scale(.96)}
+.plot svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 2px rgba(90,58,24,.20))}
+.plot.built{animation:pop .4s cubic-bezier(.2,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.plot.empty{border:2px dashed rgba(120,88,48,.34);background:rgba(255,255,255,.16)}
+.plot.empty .ghost{position:absolute;inset:0;opacity:.14;filter:grayscale(.45)}
+.plot.empty .cost b,.plot.empty .cost small,.plot.empty .cost .plus{background:rgba(255,250,240,.82);padding:0 5px;border-radius:6px}
+.plot.empty .ghost svg{width:100%;height:100%}
+.plot.empty .cost{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#7a6244}
+.plot.empty .cost b{font-size:13px}
+.plot.empty .cost small{font-size:9px;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.plot.empty.can{border-color:rgba(79,122,75,.55);background:rgba(255,255,255,.42)}
+.plot.empty.can .cost b{color:var(--green)}
+.plot.empty.can .cost .plus{font-size:15px;font-weight:700;color:var(--green);line-height:1}
+
+.townbar{display:flex;gap:10px;align-items:center;margin:12px 12px 0}
+.btn{border:0;border-radius:16px;font:inherit;font-weight:650;cursor:pointer;padding:15px 18px;transition:transform .12s ease,filter .12s ease}
+.btn:active{transform:scale(.98)}
+.btn.primary{flex:1;background:var(--terra);color:#fff;box-shadow:0 6px 0 var(--terra-d)}
+.btn.primary:active{box-shadow:0 3px 0 var(--terra-d);transform:translateY(3px)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{padding:10px 14px;font-size:14px;border-radius:13px}
+.btn[disabled]{opacity:.45;box-shadow:none;cursor:default}
+.note{margin:10px 18px 4px;font-size:12.5px;color:var(--ink-soft);text-align:center}
+
+/* tabs */
+.tabs{display:flex;background:var(--paper);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));position:sticky;bottom:0;z-index:5}
+.tab{flex:1;border:0;background:transparent;font:inherit;font-size:11px;font-weight:600;color:#9a8770;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;cursor:pointer}
+.tab .ic{font-size:18px;line-height:1}
+.tab.on{color:var(--terra)}
+
+/* cards */
+.wrap{padding:14px 14px 4px}
+.h2t{font-family:ui-serif,Georgia,serif;font-size:21px;margin:6px 4px 2px}
+.sub{margin:0 4px 12px;color:var(--ink-soft);font-size:13.5px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 4px 14px rgba(80,50,20,.07);margin-bottom:12px}
+.place{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:13px 14px;margin-bottom:10px;font:inherit;cursor:pointer;box-shadow:0 3px 10px rgba(80,50,20,.06)}
+.place:active{transform:scale(.99)}
+.place .av{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--sand);flex:none}
+.place .t{flex:1;min-width:0}
+.place .t b{display:block;font-size:16px}
+.place .t span{font-size:12.5px;color:var(--ink-soft)}
+.place .go{color:var(--terra);font-weight:700;font-size:18px}
+.lock{opacity:.5}
+
+/* play */
+.scene-line{display:flex;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:9px 12px;margin:2px 4px 12px}
+.scene-line .av{width:34px;height:34px;border-radius:10px;background:var(--sand);display:flex;align-items:center;justify-content:center;flex:none}
+.scene-line b{font-size:14px;display:block;line-height:1.25}
+.scene-line span{font-size:12.5px;color:var(--ink-soft)}
+#s-play .wrap{min-height:calc(100dvh - 168px);display:flex;flex-direction:column;justify-content:center}
+.pbar{display:flex;gap:4px;margin:2px 4px 14px}
+.pbar i{flex:1;height:5px;border-radius:99px;background:#eadfc8;overflow:hidden}
+.pbar i.on{background:var(--terra)}
+.qmeta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-soft);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.prompt{font-size:22px;line-height:1.38;font-weight:600;margin:0 0 4px}
+.prompt .gap{color:var(--terra);letter-spacing:.04em}
+.gl{font-size:13.5px;color:var(--ink-soft);margin:0 0 14px}
+input[type=text]{width:100%;font:inherit;font-size:18px;padding:14px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+input[type=text]:focus{outline:2px solid rgba(194,91,53,.35);border-color:var(--terra)}
+.opt{display:block;width:100%;text-align:left;font:inherit;font-size:17px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:9px;cursor:pointer}
+.opt.sel{border-color:var(--terra);background:#fff4ec}
+.opt.correct{border-color:var(--green);background:#eef6ec}
+.opt.wrong{border-color:var(--terra);background:#fdeee8}
+.row{display:flex;gap:9px;margin-top:6px}
+.row .btn{flex:1}
+.fb{border-radius:16px;padding:14px;margin-top:14px;font-size:15px}
+.fb.ok{background:#eff7ec;border:1px solid #cfe4c9}
+.fb.no{background:#fdf0ea;border:1px solid #f3d4c6}
+.fb .head{font-weight:700;margin-bottom:4px;display:flex;gap:6px;align-items:center}
+.fb .ans{font-size:16.5px;font-weight:600}
+.fb .en{color:var(--ink-soft);font-size:13px}
+.rule{margin-top:12px;padding-top:11px;border-top:1px dashed #d9c6a4;font-size:14px}
+.rule .lab{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--terra);font-weight:700;margin-bottom:4px}
+.rule .fr{font-weight:600}
+.rule .ren{color:var(--ink-soft);font-size:13px;margin-top:3px}
+.hintbox{margin-top:12px;background:#f6efdd;border-radius:14px;padding:12px;font-size:14px;color:#5c4a34}
+.hintbox b{color:var(--terra-d)}
+
+/* result */
+#s-result .wrap{min-height:calc(100dvh - 168px);display:flex;flex-direction:column;justify-content:center}
+#s-result .wrap>.btn{flex:none}
+.big{font-size:44px;font-family:ui-serif,Georgia,serif;line-height:1;margin:6px 0 2px}
+.statline{display:flex;gap:10px;margin:14px 0 4px}
+.statline div{flex:1;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px;text-align:center}
+.statline b{display:block;font-size:19px}
+.statline span{font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.06em}
+
+/* progress */
+.bar{height:10px;border-radius:99px;background:#eadfc8;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ochre),var(--terra));border-radius:99px;transition:width .4s ease}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px solid #f0e6d2}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--ink-soft)}
+.linkish{background:none;border:0;color:var(--terra);font:inherit;font-weight:600;padding:8px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+a{color:var(--terra)}
+
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;background:rgba(30,20,12,.42)}
+.sheet.on{display:flex}
+.sheet .inner{width:100%;max-width:480px;background:var(--cream);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s ease}
+@keyframes up{from{transform:translateY(30px)}to{transform:none}}
+.sheet h3{font-family:ui-serif,Georgia,serif;margin:4px 0 2px;font-size:21px}
+.sheet p{margin:2px 0 14px;color:var(--ink-soft);font-size:14px}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(10px);background:rgba(36,26,19,.94);color:#fff;padding:9px 15px;border-radius:99px;font-size:13.5px;opacity:0;transition:.25s;z-index:40;pointer-events:none;max-width:88%;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+
+/* intro */
+.hero{padding:26px 20px 0;text-align:center}
+.hero .logo{font-family:ui-serif,Georgia,serif;font-size:40px;letter-spacing:.14em;margin:14px 0 4px}
+.hero .tag{color:var(--ink-soft);font-size:15px;margin:0 auto 6px;max-width:300px}
+.art{font-size:52px;line-height:1.1}
+.field{margin:16px 0 0}
+.field label{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="top">
+    <div class="brand">BÂTIR<span>.</span></div>
+    <div class="stats">
+      <div class="chip"><svg width="13" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-2 5-2 8a2 2 0 004 0c0-1 0-2-.5-3 3 2 5 5 5 8a6.5 6.5 0 11-13 0c0-4 2-6 3.5-8.5C10 5 11 3.5 12 2z" fill="#c25b35"/></svg><b id="streakN">0</b></div>
+      <div class="chip"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" transform="rotate(45 12 12)" fill="#2f3e6b"/></svg><b id="motsN">0</b></div>
+    </div>
+  </div>
+  <div class="kente"></div>
+
+  <main>
+    <!-- TOWN -->
+    <section id="s-town" class="screen active">
+      <div class="scene">
+        <div class="sky">
+          <div class="sun"></div>
+          <div class="hill h1"></div><div class="hill h2"></div>
+          <div class="bird" style="left:34px;top:22px">⌄</div>
+          <div class="bird" style="left:52px;top:16px">⌄</div>
+        </div>
+        <div class="ground"><div class="plots" id="plots"></div></div>
+      </div>
+      <div class="townbar">
+        <button class="btn primary" id="playDaily">Jouer aujourd'hui</button>
+        <button class="btn ghost small" id="choosePlace" style="flex:none">Choisir un lieu</button>
+      </div>
+      <p class="note" id="townNote"></p>
+    </section>
+
+    <!-- CHOOSE PLACE -->
+    <section id="s-choose" class="screen">
+      <div class="wrap">
+        <h2 class="h2t">Où veux-tu pratiquer ?</h2>
+        <p class="sub">Choisis le lieu. Cinq phrases, trois minutes.</p>
+        <div id="places"></div>
+      </div>
+    </section>
+
+    <!-- PLAY -->
+    <section id="s-play" class="screen">
+      <div class="wrap">
+        <div class="scene-line" id="sceneLine"></div>
+        <div class="pbar" id="pbar"></div>
+        <div class="card" id="qcard"></div>
+      </div>
+    </section>
+
+    <!-- RESULT -->
+    <section id="s-result" class="screen">
+      <div class="wrap">
+        <div class="card" style="text-align:center">
+          <div class="big" id="rBig">0</div>
+          <div style="font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)">mots gagnés</div>
+          <div class="statline">
+            <div><b id="rCorrect">0</b><span>justes</span></div>
+            <div><b id="rTotal">5</b><span>phrases</span></div>
+            <div><b id="rStreak">0</b><span>jours</span></div>
+          </div>
+          <p class="sub" id="rLine" style="margin:14px 4px 0"></p>
+        </div>
+        <div id="rNext"></div>
+        <button class="btn primary" id="rBack" style="width:100%">Retour à la ville</button>
+        <button class="btn ghost" id="rAgain" style="width:100%;margin-top:9px">Encore cinq phrases</button>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="s-progress" class="screen">
+      <div class="wrap">
+        <h2 class="h2t">Ta progression</h2>
+        <p class="sub" id="pName"></p>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <b style="font-size:17px">Niveau <span id="pLevel">A1</span></b>
+            <span style="font-size:12.5px;color:var(--ink-soft)" id="pNext"></span>
+          </div>
+          <div class="bar"><i id="pBar" style="width:0%"></i></div>
+          <div class="kv"><span>Bonnes réponses</span><b id="pCorrect">0</b></div>
+          <div class="kv"><span>Bâtiments</span><b id="pBuilt">1 / 12</b></div>
+          <div class="kv"><span>Mots gagnés en tout</span><b id="pEarned">0</b></div>
+          <div class="kv"><span>Bâtiments : bonus</span><b id="pPerk">+0 par phrase</b></div>
+        </div>
+
+        <div class="card">
+          <b style="font-size:16px">Objectif Canada</b>
+          <p style="font-size:14px;color:var(--ink-soft);margin:6px 0 10px">
+            Les deux tests de français acceptés par IRCC sont le <b>TEF Canada</b> et le <b>TCF Canada</b>.
+            La plupart des programmes demandent le niveau <b>NCLC 7</b> dans les quatre compétences.
+            Ton niveau dans le jeu : <b id="pNclc">A1</b>.
+          </p>
+          <a href="https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html" target="_blank" rel="noopener" style="font-size:13px">canada.ca — tests de langue acceptés</a>
+        </div>
+
+        <div class="card">
+          <div class="kv"><span>Ton prénom</span><b id="pNameVal">—</b></div>
+          <button class="linkish" id="editName">Changer</button>
+          <div class="kv" style="margin-top:6px"><span>Voix française</span><b id="pVoice">activée</b></div>
+          <button class="linkish" id="toggleVoice">Activer / désactiver</button>
+          <div class="kv" style="margin-top:6px"><span>Le lien du jeu</span><b id="pUrl" style="font-size:12px"></b></div>
+          <button class="linkish" id="copyLink">Copier le lien</button>
+          <br><button class="linkish" id="reset" style="color:#a04b32">Recommencer à zéro</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab on" data-go="s-town"><span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>Ville</button>
+    <button class="tab" data-go="s-choose"><span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>Jouer</button>
+    <button class="tab" data-go="s-progress"><span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-5 3 3 5-6"/></svg></span>Progrès</button>
+  </nav>
+</div>
+
+<div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ---------- data ---------- */
+const BUILDINGS=[
+ {id:'maison',fr:'La maison',en:'The house',cost:0,desc:'C\u2019est ici que tout commence.'},
+ {id:'jardin',fr:'Le jardin',en:'The garden',cost:20,desc:'Des tomates, du piment, de la menthe.'},
+ {id:'boulangerie',fr:'La boulangerie',en:'The bakery',cost:40,desc:'Le pain chaud du matin.'},
+ {id:'marche',fr:'Le march\u00e9',en:'The market',cost:60,desc:'On n\u00e9gocie, on go\u00fbte, on parle.'},
+ {id:'cafe',fr:'Le caf\u00e9',en:'The caf\u00e9',cost:80,desc:'Deux tables, une terrasse, des amis.'},
+ {id:'ecole',fr:'L\u2019\u00e9cole',en:'The school',cost:110,desc:'Les enfants apprennent en fran\u00e7ais.'},
+ {id:'atelier',fr:'L\u2019atelier',en:'The workshop',cost:140,desc:'Un m\u00e9tier, un salaire, une \u00e9quipe.'},
+ {id:'bibliotheque',fr:'La biblioth\u00e8que',en:'The library',cost:170,desc:'Des livres, des histoires, du calme.'},
+ {id:'clinique',fr:'La clinique',en:'The clinic',cost:200,desc:'On prend soin des gens.'},
+ {id:'stade',fr:'Le stade',en:'The pitch',cost:240,desc:'Le quartier se retrouve le samedi.'},
+ {id:'mairie',fr:'La mairie',en:'The town hall',cost:280,desc:'Papiers, rendez-vous, signatures.'},
+ {id:'ambassade',fr:'L\u2019ambassade',en:'The embassy',cost:350,desc:'La route vers le Canada s\u2019ouvre.'}
+];
+const ICON={
+ marche:'<path d="M4 10h16l-2 10H6z"/><path d="M9 10V7a3 3 0 016 0v3"/>',
+ cafe:'<path d="M5 9h11v5a5 5 0 01-11 0z"/><path d="M16 10h2a2 2 0 010 4h-2"/><path d="M4 21h14"/>',
+ logement:'<circle cx="8" cy="8" r="4"/><path d="M11 11l9 9"/><path d="M17 17l2-2"/>',
+ travail:'<rect x="3" y="8" width="18" height="11" rx="2"/><path d="M9 8V6a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M3 13h18"/>',
+ sante:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+ canada:'<path d="M12 3l2 4 3-1-1 4 3 2-3 2 1 4-3-1-2 4-2-4-3 1 1-4-3-2 3-2-1-4 3 1z"/>',
+ mix:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18M3 12h18"/>'
+};
+const PLACES=[
+ {id:'marche',fr:'Le march\u00e9',en:'Market',av:'marche',intro:'Une vendeuse t\u2019attend derri\u00e8re son \u00e9tal.'},
+ {id:'cafe',fr:'Le caf\u00e9',en:'Caf\u00e9',av:'cafe',intro:'Le serveur essuie une table et vient vers toi.'},
+ {id:'logement',fr:'Chez le propri\u00e9taire',en:'Housing & bank',av:'logement',intro:'Le propri\u00e9taire a sorti le bail.'},
+ {id:'travail',fr:'Le bureau',en:'Work',av:'travail',intro:'Ton coll\u00e8gue t\u2019\u00e9crit avant la r\u00e9union.'},
+ {id:'sante',fr:'La clinique',en:'Health',av:'sante',intro:'La salle d\u2019attente est presque vide.'},
+ {id:'canada',fr:'Bureau d\u2019immigration',en:'Immigration & Canada',av:'canada',intro:'Un agent ouvre ton dossier.'}
+];
+
+/* ---------- building art ---------- */
+function art(k){
+ const sh='<ellipse cx="50" cy="90" rx="34" ry="5" fill="rgba(90,58,24,.18)"/>';
+ const S={
+  maison:`${sh}<rect x="24" y="50" width="52" height="40" rx="3" fill="#f0d3ad"/><path d="M17 52 L50 24 L83 52 Z" fill="#c25b35"/><rect x="44" y="66" width="13" height="24" rx="2" fill="#8f3d22"/><rect x="30" y="58" width="11" height="9" rx="1.5" fill="#ffe7b0"/><rect x="59" y="58" width="11" height="9" rx="1.5" fill="#ffe7b0"/><rect x="67" y="30" width="6" height="14" fill="#a9502f"/>`,
+  jardin:`${sh}<rect x="16" y="62" width="68" height="26" rx="6" fill="#9c7b4f"/><rect x="16" y="62" width="68" height="6" rx="3" fill="#7d5f3a"/><g stroke="#4f7a4b" stroke-width="3" stroke-linecap="round"><path d="M32 64 V50"/><path d="M50 64 V44"/><path d="M68 64 V52"/></g><circle cx="32" cy="48" r="7" fill="#5c8a52"/><circle cx="50" cy="41" r="9" fill="#6d9a5c"/><circle cx="68" cy="50" r="7" fill="#5c8a52"/><circle cx="50" cy="41" r="3" fill="#e3a33c"/><circle cx="68" cy="50" r="2.6" fill="#c25b35"/><circle cx="32" cy="48" r="2.6" fill="#c25b35"/>`,
+  boulangerie:`${sh}<rect x="22" y="46" width="56" height="44" rx="3" fill="#f6e3c4"/><rect x="22" y="46" width="56" height="9" fill="#c25b35"/><g fill="#fffaf0"><rect x="24" y="55" width="52" height="7"/></g><g fill="#e3a33c"><rect x="26" y="55" width="8" height="7"/><rect x="42" y="55" width="8" height="7"/><rect x="58" y="55" width="8" height="7"/><rect x="72" y="55" width="4" height="7"/></g><rect x="42" y="68" width="16" height="22" rx="2" fill="#8f3d22"/><rect x="63" y="66" width="12" height="11" rx="2" fill="#ffe7b0"/><ellipse cx="34" cy="72" rx="10" ry="4.5" fill="#d79a4e" transform="rotate(-18 34 72)"/><path d="M25 76 q9 3 18 -2" stroke="#a9682c" stroke-width="2" fill="none"/>`,
+  marche:`${sh}<rect x="20" y="42" width="4" height="48" fill="#8f6a3d"/><rect x="76" y="42" width="4" height="48" fill="#8f6a3d"/><path d="M14 42 h72 l-6 14 h-60 z" fill="#e3a33c"/><g fill="#fffaf0"><path d="M20 42 l6 14 h8 l-6 -14z"/><path d="M44 42 l6 14 h8 l-6 -14z"/><path d="M68 42 l6 14 h8 l-6 -14z"/></g><rect x="26" y="66" width="48" height="7" rx="2" fill="#a9743c"/><circle cx="36" cy="62" r="5" fill="#c25b35"/><circle cx="48" cy="62" r="5" fill="#4f7a4b"/><circle cx="60" cy="62" r="5" fill="#e3a33c"/><circle cx="70" cy="62" r="4" fill="#8f3d22"/><rect x="26" y="74" width="48" height="14" rx="2" fill="#8f6a3d" opacity=".55"/>`,
+  cafe:`${sh}<rect x="24" y="50" width="52" height="40" rx="3" fill="#efd0b4"/><rect x="20" y="44" width="60" height="9" rx="2" fill="#2f3e6b"/><g fill="#fffaf0"><path d="M26 44 l5 9 h7 l-5 -9z"/><path d="M46 44 l5 9 h7 l-5 -9z"/><path d="M66 44 l5 9 h6 l-5 -9z"/></g><rect x="42" y="68" width="16" height="22" rx="2" fill="#8f5c39"/><rect x="60" y="60" width="12" height="10" rx="1.5" fill="#ffe7b0"/><circle cx="33" cy="64" r="6" fill="#fffaf0" stroke="#c25b35" stroke-width="1.5"/><path d="M39 62 q4 2 0 5" stroke="#c25b35" stroke-width="1.5" fill="none"/><rect x="28" y="70" width="10" height="3" rx="1.5" fill="#c25b35"/>`,
+  ecole:`${sh}<rect x="20" y="44" width="60" height="46" rx="3" fill="#f7e7cd"/><path d="M14 46 L50 22 L86 46 Z" fill="#2f3e6b"/><rect x="46" y="14" width="2.5" height="10" fill="#6b5847"/><path d="M48.5 15 h12 v6 h-12z" fill="#c25b35"/><g fill="#ffe7b0"><rect x="27" y="54" width="11" height="10" rx="1.5"/><rect x="45" y="54" width="11" height="10" rx="1.5"/><rect x="63" y="54" width="11" height="10" rx="1.5"/></g><rect x="43" y="72" width="14" height="18" rx="2" fill="#8f3d22"/><circle cx="50" cy="40" r="5" fill="#fffaf0"/><path d="M50 36 v4 l3 2" stroke="#2f3e6b" stroke-width="1.4" fill="none"/>`,
+  atelier:`${sh}<rect x="22" y="48" width="56" height="42" rx="3" fill="#dfc39a"/><path d="M18 50 L50 32 L82 50 Z" fill="#6b5847"/><rect x="62" y="26" width="9" height="14" fill="#8f6a3d"/><circle cx="66" cy="22" r="4" fill="rgba(120,110,100,.28)"/><circle cx="74" cy="17" r="3" fill="rgba(120,110,100,.2)"/><rect x="40" y="66" width="20" height="24" rx="2" fill="#8f5c39"/><rect x="27" y="58" width="9" height="8" rx="1.5" fill="#ffe7b0"/><path d="M64 66 l8 -8" stroke="#9aa0a6" stroke-width="3" stroke-linecap="round"/><rect x="60" y="66" width="14" height="4" rx="1" fill="#8f3d22"/>`,
+  bibliotheque:`${sh}<rect x="22" y="46" width="56" height="44" fill="#f3e4c8"/><path d="M16 46 L50 26 L84 46 Z" fill="#c25b35"/><rect x="22" y="46" width="56" height="5" fill="#e3a33c"/><g fill="#e9dcc2"><rect x="28" y="51" width="7" height="39"/><rect x="42" y="51" width="7" height="39"/><rect x="56" y="51" width="7" height="39"/><rect x="70" y="51" width="7" height="39"/></g><rect x="28" y="72" width="49" height="4" fill="#d8c7a6"/><g><rect x="33" y="58" width="4" height="13" fill="#4f7a4b"/><rect x="37.5" y="60" width="4" height="11" fill="#c25b35"/><rect x="47" y="57" width="4" height="14" fill="#2f3e6b"/><rect x="51.5" y="60" width="4" height="11" fill="#e3a33c"/><rect x="61" y="59" width="4" height="12" fill="#4f7a4b"/><rect x="65.5" y="61" width="4" height="10" fill="#8f3d22"/></g>`,
+  clinique:`${sh}<rect x="22" y="48" width="56" height="42" rx="4" fill="#f7f2e8"/><rect x="20" y="44" width="60" height="7" rx="2" fill="#cfd8d0"/><rect x="42" y="66" width="16" height="24" rx="2" fill="#8fa89a"/><g fill="#4f7a4b"><rect x="45" y="52" width="10" height="4" rx="1"/><rect x="48" y="49" width="4" height="10" rx="1"/></g><g fill="#ffe7b0"><rect x="27" y="58" width="10" height="8" rx="1.5"/><rect x="63" y="58" width="10" height="8" rx="1.5"/></g>`,
+  stade:`${sh}<ellipse cx="50" cy="76" rx="40" ry="17" fill="#5c8a52"/><ellipse cx="50" cy="76" rx="30" ry="11" fill="none" stroke="#eaf3e3" stroke-width="1.6" opacity=".8"/><path d="M50 65 v22" stroke="#eaf3e3" stroke-width="1.4" opacity=".8"/><g fill="#fffaf0"><rect x="14" y="60" width="3" height="14"/><rect x="83" y="60" width="3" height="14"/><rect x="14" y="60" width="3" height="3"/><rect x="83" y="60" width="3" height="3"/></g><circle cx="60" cy="80" r="4" fill="#fffaf0" stroke="#3f3a34" stroke-width="1.2"/><path d="M60 76 l0 -3" stroke="#3f3a34" stroke-width="1"/>`,
+  mairie:`${sh}<rect x="24" y="46" width="52" height="44" fill="#f3e4c8"/><path d="M16 46 L50 26 L84 46 Z" fill="#2f3e6b"/><g fill="#e9dcc2"><rect x="30" y="52" width="6" height="38"/><rect x="47" y="52" width="6" height="38"/><rect x="64" y="52" width="6" height="38"/></g><circle cx="50" cy="38" r="5" fill="#ffe7b0" stroke="#8f3d22" stroke-width="1.4"/><path d="M50 35 v3 l2 1.5" stroke="#8f3d22" stroke-width="1.2" fill="none"/><rect x="40" y="74" width="20" height="16" fill="#8f5c39"/><rect x="46" y="14" width="2" height="12" fill="#6b5847"/><path d="M48 15 h11 v6 h-11z" fill="#c25b35"/>`,
+  ambassade:`${sh}<rect x="20" y="40" width="60" height="50" rx="3" fill="#e8e3d8"/><rect x="20" y="40" width="60" height="6" fill="#b8c0cc"/><g fill="#cfd6de"><rect x="26" y="52" width="12" height="9" rx="1"/><rect x="44" y="52" width="12" height="9" rx="1"/><rect x="62" y="52" width="12" height="9" rx="1"/><rect x="26" y="66" width="12" height="9" rx="1"/><rect x="44" y="66" width="12" height="9" rx="1"/><rect x="62" y="66" width="12" height="9" rx="1"/></g><rect x="42" y="78" width="16" height="12" rx="1" fill="#8f9aa8"/><rect x="46" y="12" width="2.5" height="28" fill="#8f9aa8"/><path d="M48.5 13 h17 v11 h-17z" fill="#c8252c"/><path d="M57 15.5 l1.6 3.1 3.2 -.5 -2.2 2.4 1.2 3 -3.1 -.9 -2.6 2 -.2 -3.3 -2.9 -1.6 3.1 -1.2z" fill="#fffaf0"/>`
+ };
+ const FIG={
+  boulangerie:'<circle cx="12" cy="69" r="5" fill="#c98d63"/><path d="M4 90 V80 q0 -6 8 -6 q8 0 8 6 v10z" fill="#2f3e6b"/>',
+  marche:'<circle cx="82" cy="62" r="5" fill="#6b4226"/><path d="M74 89 V76 q0 -6 8 -6 q8 0 8 6 v13z" fill="#2f3e6b"/>',
+  cafe:'<circle cx="16" cy="64" r="5" fill="#c98d63"/><path d="M8 89 V78 q0 -6 8 -6 q8 0 8 6 v11z" fill="#4f7a4b"/>',
+  ecole:'<circle cx="15" cy="74" r="4.5" fill="#8a5a3b"/><path d="M8 90 V84 q0 -5 7 -5 q7 0 7 5 v6z" fill="#e3a33c"/><circle cx="85" cy="74" r="4.5" fill="#f0c9a4"/><path d="M78 90 V84 q0 -5 7 -5 q7 0 7 5 v6z" fill="#2f3e6b"/>',
+  stade:'<circle cx="33" cy="71" r="4.5" fill="#5b3a24"/><path d="M26 84 V78 q0 -5 7 -5 q7 0 7 5 v6z" fill="#fffaf0"/>',
+  ambassade:'<circle cx="13" cy="70" r="5" fill="#3f2a1c"/><path d="M5 90 V80 q0 -6 8 -6 q8 0 8 6 v10z" fill="#8f3d22"/><rect x="17" y="80" width="9" height="6" rx="1" fill="#e3a33c"/>'
+ };
+ return `<svg viewBox="0 0 100 100" aria-hidden="true">${S[k]}${FIG[k]||''}</svg>`;
+}
+
+/* ---------- villagers (a mixed neighbourhood) ---------- */
+const VILLAGERS=[
+ {skin:'#5b3a24',hair:'#241a13',cloth:'#c25b35',x:'8%',y:'0px',d:'0s'},
+ {skin:'#c98d63',hair:'#3b2a1c',cloth:'#2f3e6b',x:'64%',y:'6px',d:'.9s'},
+ {skin:'#8a5a3b',hair:'#1d1510',cloth:'#4f7a4b',x:'38%',y:'3px',d:'1.6s'},
+ {skin:'#f0c9a4',hair:'#7a5b33',cloth:'#e3a33c',x:'80%',y:'1px',d:'.4s'},
+ {skin:'#3f2a1c',hair:'#17110c',cloth:'#8f3d22',x:'22%',y:'8px',d:'2.1s'}
+];
+function villagerSVG(v){
+ return `<svg viewBox="0 0 24 40" width="15" height="25" aria-hidden="true">
+   <circle cx="12" cy="7" r="5" fill="${v.skin}"/>
+   <path d="M7 6 q5 -6 10 0 q-2 -2 -5 -2 q-3 0 -5 2z" fill="${v.hair}"/>
+   <path d="M6 40 V22 q0 -6 6 -6 q6 0 6 6 v18z" fill="${v.cloth}"/>
+ </svg>`;
+}
+function addVillagers_unused(){
+ const g=document.querySelector('.ground');
+ if(!g||g.querySelector('.vills'))return;
+ const d=document.createElement('div');
+ d.className='vills';
+ d.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:0';
+ d.innerHTML=VILLAGERS.map(v=>`<span style="position:absolute;left:${v.x};bottom:${v.y};animation:bob 3.4s ease-in-out infinite ${v.d}">${villagerSVG(v)}</span>`).join('');
+ g.appendChild(d);
+ const st=document.createElement('style');
+ st.textContent='@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}';
+ document.head.appendChild(st);
+}
+
+/* ---------- state ---------- */
+const KEY='batir.v1';
+const DEFAULT={name:'',mots:12,correct:0,earned:0,built:['maison'],streak:0,last:null,seen:{},voice:true,sessions:0};
+let S=Object.assign({},DEFAULT);
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function level(){return S.correct<80?1:(S.correct<200?2:3);}
+const LEVEL_NAME={1:'A1',2:'A2',3:'B1'};
+function perk(){return Math.floor(S.built.length/3);}
+function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’]/g,"'").replace(/[.,!?;:«»"]/g,'').replace(/\s+/g,' ').trim();}
+
+/* ---------- ui helpers ---------- */
+const $=s=>document.querySelector(s);
+function go(id){
+ document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('active',e.id===id));
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.go===id));
+ window.scrollTo({top:0,behavior:'instant'});
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
+function speak(text){
+ if(!S.voice||!('speechSynthesis' in window))return;
+ try{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='fr-FR';u.rate=.92;
+  const v=speechSynthesis.getVoices().find(x=>/fr[-_]FR/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^fr/i.test(x.lang));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
+function header(){
+ $('#streakN').textContent=S.streak;
+ $('#motsN').textContent=S.mots;
+}
+/* ---------- item bank ----------
+   q = sentence with ___
+   hint = one specific pointer (EN), hintFr = same in FR
+   ruleFr / ruleEn = the rule shown under the answer                */
+const ITEMS=[
+/* ---- marché ---- */
+{id:"m1",place:"marche",lvl:1,type:"choice",q:"Bonjour, ___ voudrais un kilo de riz.",opts:["je","j'","moi"],a:"je",
+ hint:"Look at the word right after the gap: « voudrais » starts with a consonant sound. Does « je » need to drop its vowel there?",
+ hintFr:"Regarde le mot juste après le blanc : « voudrais » commence par un son de consonne. « Je » doit-il perdre sa voyelle ici ?",
+ say:"Bonjour, je voudrais un kilo de riz.",en:"Hello, I would like a kilo of rice.",
+ ruleFr:"« Je » reste entier devant une consonne : je voudrais. L'élision (j') n'a lieu que devant une voyelle : j'aimerais.",
+ ruleEn:"« Je » keeps its full form before a consonant. Elision (j') happens only before a vowel: j'aimerais."},
+{id:"m2",place:"marche",lvl:1,type:"choice",q:"C'est ___ ? — Deux euros le kilo.",opts:["combien","comment","quand"],a:"combien",
+ hint:"The answer is a price, so the question is about cost or quantity. Which of the three asks that?",
+ hintFr:"La réponse est un prix : la question porte sur le prix ou la quantité. Lequel des trois le demande ?",
+ say:"C'est combien ? Deux euros le kilo.",en:"How much is it? Two euros a kilo.",
+ ruleFr:"« Combien » demande une quantité ou un prix. « Comment » demande la manière, « quand » le moment.",
+ ruleEn:"« Combien » asks about quantity or price. « Comment » asks how, « quand » asks when."},
+{id:"m3",place:"marche",lvl:1,type:"type",q:"Je voudrais ___ baguette, s'il vous plaît.",answers:["une"],
+ hint:"« Baguette » is feminine and singular, so the article in front of it has to agree.",
+ hintFr:"« Baguette » est féminin singulier : l'article devant doit s'accorder.",
+ say:"Je voudrais une baguette, s'il vous plaît.",en:"I would like a baguette, please.",
+ ruleFr:"Devant un nom féminin singulier : une baguette. Devant un nom masculin : un pain.",
+ ruleEn:"Feminine singular noun: une baguette. Masculine: un pain."},
+{id:"m4",place:"marche",lvl:2,type:"type",q:"Je peux payer ___ carte ?",answers:["par"],
+ hint:"The way you pay comes after a small preposition, the same one you hear in « par mois » for a monthly price.",
+ hintFr:"Le moyen de paiement vient après une petite préposition, la même que dans « par mois ».",
+ say:"Je peux payer par carte ?",en:"Can I pay by card?",
+ ruleFr:"Moyens de paiement : par carte, par chèque, par téléphone ; en espèces, en liquide.",
+ ruleEn:"Payment methods: par carte, par chèque; en espèces (in cash)."},
+{id:"m5",place:"marche",lvl:2,type:"type",q:"Il ___ reste trois mangues.",answers:["en"],
+ hint:"The quantity (« trois mangues ») is already in the sentence. French adds one small word before « reste » to mean « of them ».",
+ hintFr:"La quantité (« trois mangues ») est déjà là. Le français ajoute un petit mot avant « reste » pour dire « of them ».",
+ say:"Il en reste trois.",en:"There are three of them left.",
+ ruleFr:"« En » remplace « de + nom » : il reste trois mangues → il en reste trois.",
+ ruleEn:"« En » replaces « de + noun »: il reste trois mangues → il en reste trois."},
+{id:"m6",place:"marche",lvl:2,type:"choice",q:"Je voudrais ___ de ces piments, juste trois.",opts:["un peu","beaucoup","très"],a:"un peu",
+ hint:"« Juste trois » tells you the quantity is small. Which word says a small quantity and can be followed by « de »?",
+ hintFr:"« Juste trois » indique une petite quantité. Lequel dit « petite quantité » et accepte « de » ?",
+ say:"Je voudrais un peu de ces piments, juste trois.",en:"I would like a few of these chillies, just three.",
+ ruleFr:"« Un peu de » = une petite quantité. « Très » ne se construit jamais avec « de ».",
+ ruleEn:"« Un peu de » = a small quantity. « Très » is never followed by « de »."},
+{id:"m7",place:"marche",lvl:3,type:"type",q:"Si j'avais su, j'___ pris plus de tomates.",answers:["aurais"],
+ hint:"The « si » half is in the plus-que-parfait (j'avais su), so the other half needs the conditional perfect: the conditional of « avoir » before « pris ».",
+ hintFr:"La partie « si » est au plus-que-parfait (j'avais su) : l'autre partie demande le conditionnel passé, donc le conditionnel d'« avoir ».",
+ say:"Si j'avais su, j'aurais pris plus de tomates.",en:"If I had known, I would have taken more tomatoes.",
+ ruleFr:"Si + plus-que-parfait → conditionnel passé : si j'avais su, j'aurais pris.",
+ ruleEn:"If + past perfect → conditional perfect: si j'avais su, j'aurais pris."},
+{id:"m8",place:"marche",lvl:3,type:"type",q:"Il faut que j'___ au marché demain.",answers:["aille","j'aille"],
+ hint:"« Il faut que » triggers the subjunctive, and « aller » is irregular there: j'aille, tu ailles, il aille.",
+ hintFr:"« Il faut que » demande le subjonctif, et « aller » y est irrégulier : j'aille, tu ailles, il aille.",
+ say:"Il faut que j'aille au marché demain.",en:"I have to go to the market tomorrow.",
+ ruleFr:"Après « il faut que » : subjonctif. Aller → que j'aille, que nous allions.",
+ ruleEn:"After « il faut que »: subjunctive. Aller → que j'aille."},
+
+/* ---- café ---- */
+{id:"c1",place:"cafe",lvl:1,type:"choice",q:"Je vais ___ un café, s'il vous plaît.",opts:["prendre","prends","pris"],a:"prendre",
+ hint:"After « je vais » (something you are about to do), the second verb does not change: which of the three is the unchanged form?",
+ hintFr:"Après « je vais » (futur proche), le deuxième verbe ne se conjugue pas. Lequel des trois est la forme de base ?",
+ say:"Je vais prendre un café, s'il vous plaît.",en:"I'll have a coffee, please.",
+ ruleFr:"Futur proche : aller + infinitif. Je vais prendre.",
+ ruleEn:"Near future: aller + infinitive. Je vais prendre."},
+{id:"c2",place:"cafe",lvl:1,type:"type",q:"___ apportez deux cafés, s'il vous plaît.",answers:["vous"],
+ hint:"You are speaking to the waiter politely, and the verb is « apportez ». Which subject pronoun matches that verb form?",
+ hintFr:"Tu parles au serveur avec politesse, et le verbe est « apportez ». Quel pronom sujet va avec cette forme ?",
+ say:"Vous apportez deux cafés, s'il vous plaît.",en:"Could you bring two coffees, please?",
+ ruleFr:"Forme de politesse : vous apportez. En français, le pronom sujet est obligatoire.",
+ ruleEn:"Polite form: vous apportez. French always needs the subject pronoun."},
+{id:"c3",place:"cafe",lvl:1,type:"choice",q:"L'addition, ___ ?",opts:["s'il vous plaît","s'il te plaît","merci"],a:"s'il vous plaît",
+ hint:"You do not know the waiter, so you use the polite form of « please », the one built with « vous ».",
+ hintFr:"Tu ne connais pas le serveur : emploie la forme polie de « please », construite avec « vous ».",
+ say:"L'addition, s'il vous plaît ?",en:"The bill, please?",
+ ruleFr:"Vouvoiement : s'il vous plaît. Tutoiement : s'il te plaît.",
+ ruleEn:"Formal: s'il vous plaît. Informal: s'il te plaît."},
+{id:"c4",place:"cafe",lvl:2,type:"type",q:"Je prends un café ___ sucre, merci.",answers:["sans"],
+ hint:"The « merci » at the end is a polite refusal: you are turning the sugar down. Which short word means « without »?",
+ hintFr:"Le « merci » à la fin est un refus poli : tu ne veux pas de sucre. Quel petit mot veut dire « without » ?",
+ say:"Je prends un café sans sucre, merci.",en:"I'll have a coffee without sugar, thanks.",
+ ruleFr:"« Sans » = without ; « avec » = with. Sans sucre, sans lait, avec du sucre.",
+ ruleEn:"« Sans » = without; « avec » = with."},
+{id:"c5",place:"cafe",lvl:2,type:"choice",q:"Ça ___ 4,50 €.",opts:["fait","fais","faire"],a:"fait",
+ hint:"The subject is « ça », which is third person singular. Which form of « faire » goes with it?",
+ hintFr:"Le sujet est « ça », donc la 3e personne du singulier. Quelle forme de « faire » ?",
+ say:"Ça fait 4,50 €.",en:"That comes to €4.50.",
+ ruleFr:"« Ça » = 3e personne du singulier : ça fait. Au Québec, « ça fait » s'emploie tout le temps pour le prix.",
+ ruleEn:"« Ça » is third person singular: ça fait. In Québec, « ça fait » is the usual way to give a price."},
+{id:"c6",place:"cafe",lvl:2,type:"type",q:"Je voudrais ___ thé, pas de café.",answers:["du"],
+ hint:"Tea here is an uncountable amount, not one whole tea. French uses the partitive article, built from « de + le ».",
+ hintFr:"Ici, le thé est une quantité non comptable : on emploie l'article partitif, formé de « de + le ».",
+ say:"Je voudrais du thé, pas de café.",en:"I would like some tea, not coffee.",
+ ruleFr:"Article partitif : du thé, de la soupe, de l'eau. À la négation : pas de thé.",
+ ruleEn:"Partitive article: du thé, de la soupe. In the negative: pas de thé."},
+{id:"c7",place:"cafe",lvl:3,type:"type",q:"Si tu ___ faim, on pourrait commander quelque chose.",answers:["avais"],
+ hint:"The second half is « pourrait », a conditional. So the « si » half takes the imperfect of « avoir ».",
+ hintFr:"La deuxième partie est « pourrait », au conditionnel : la partie « si » demande donc l'imparfait d'« avoir ».",
+ say:"Si tu avais faim, on pourrait commander quelque chose.",en:"If you were hungry, we could order something.",
+ ruleFr:"Si + imparfait → conditionnel présent : si tu avais faim, on pourrait…",
+ ruleEn:"If + imperfect → present conditional: si tu avais faim, on pourrait…"},
+{id:"c8",place:"cafe",lvl:3,type:"choice",q:"Il vaut mieux que nous ___ maintenant.",opts:["partions","partons","partirons"],a:"partions",
+ hint:"« Il vaut mieux que » takes the subjunctive. Look for the form that is not the ordinary present.",
+ hintFr:"« Il vaut mieux que » demande le subjonctif. Cherche la forme qui n'est pas le présent ordinaire.",
+ say:"Il vaut mieux que nous partions maintenant.",en:"We had better leave now.",
+ ruleFr:"« Il vaut mieux que » + subjonctif : que nous partions.",
+ ruleEn:"« Il vaut mieux que » + subjunctive: que nous partions."},
+
+/* ---- logement / banque ---- */
+{id:"l1",place:"logement",lvl:1,type:"choice",q:"Je cherche ___ appartement à louer.",opts:["un","une","des"],a:"un",
+ hint:"« Appartement » is masculine and singular. Which article agrees with it?",
+ hintFr:"« Appartement » est masculin singulier. Quel article s'accorde ?",
+ say:"Je cherche un appartement à louer.",en:"I'm looking for a flat to rent.",
+ ruleFr:"Nom masculin singulier : un appartement. Nom féminin : une maison.",
+ ruleEn:"Masculine singular: un appartement. Feminine: une maison."},
+{id:"l2",place:"logement",lvl:1,type:"type",q:"Le loyer est de 700 euros ___ mois.",answers:["par"],
+ hint:"The price comes back every month. French uses the same small preposition as in « par carte ».",
+ hintFr:"Le prix revient chaque mois. Le français emploie la même préposition que dans « par carte ».",
+ say:"Le loyer est de 700 euros par mois.",en:"The rent is 700 euros a month.",
+ ruleFr:"« Par mois », « par jour », « par an » expriment la fréquence.",
+ ruleEn:"« Par mois », « par jour » express frequency."},
+{id:"l3",place:"logement",lvl:1,type:"choice",q:"___ y a deux chambres dans l'appartement.",opts:["Il","Elle","On"],a:"Il",
+ hint:"« y a » is a fixed impersonal expression for « there is / there are ». Its pronoun is always masculine.",
+ hintFr:"« y a » est une expression impersonnelle fixe. Son pronom est toujours masculin.",
+ say:"Il y a deux chambres dans l'appartement.",en:"There are two bedrooms in the flat.",
+ ruleFr:"« Il y a » = there is / there are. Le « il » est impersonnel.",
+ ruleEn:"« Il y a » = there is / there are. The « il » is impersonal."},
+{id:"l4",place:"logement",lvl:2,type:"type",q:"J'habite ___ France depuis trois ans.",answers:["en"],
+ hint:"France is a feminine country name, and French uses a short preposition with no article for those.",
+ hintFr:"La France est un pays féminin : on emploie une préposition courte, sans article.",
+ say:"J'habite en France depuis trois ans.",en:"I have lived in France for three years.",
+ ruleFr:"En France, au Canada, aux États-Unis : « en » pour les pays féminins, « au » pour les masculins.",
+ ruleEn:"« En » for feminine countries (France), « au » for masculine ones (Canada)."},
+{id:"l5",place:"logement",lvl:2,type:"type",q:"Le propriétaire m'a demandé ___ signer le bail.",answers:["de"],
+ hint:"« Demander » needs a small preposition before a second verb: demander ___ faire quelque chose.",
+ hintFr:"« Demander » demande une préposition devant un deuxième verbe : demander ___ faire quelque chose.",
+ say:"Le propriétaire m'a demandé de signer le bail.",en:"The landlord asked me to sign the lease.",
+ ruleFr:"Demander de + infinitif ; dire de + infinitif.",
+ ruleEn:"Demander de + infinitive; dire de + infinitive."},
+{id:"l6",place:"logement",lvl:2,type:"type",q:"J'ai besoin ___ votre signature ici.",answers:["de","d'"],
+ hint:"« Avoir besoin » always takes the same small preposition, the one that also follows « envie » and « peur ».",
+ hintFr:"« Avoir besoin » est toujours suivi de la même préposition, celle de « envie » et « peur ».",
+ say:"J'ai besoin de votre signature ici.",en:"I need your signature here.",
+ ruleFr:"Avoir besoin de, avoir envie de, avoir peur de.",
+ ruleEn:"Avoir besoin de, avoir envie de, avoir peur de."},
+{id:"l7",place:"logement",lvl:3,type:"type",q:"Il faudrait que je ___ le formulaire avant vendredi.",answers:["rende"],
+ hint:"« Il faudrait que » takes the subjunctive. « Rendre » is a regular -re verb, so the subjunctive ends in -e with « je ».",
+ hintFr:"« Il faudrait que » demande le subjonctif. « Rendre » est régulier en -re : le subjonctif finit par -e avec « je ».",
+ say:"Il faudrait que je rende le formulaire avant vendredi.",en:"I should hand in the form before Friday.",
+ ruleFr:"Il faudrait que + subjonctif : que je rende, que tu rendes.",
+ ruleEn:"Il faudrait que + subjunctive: que je rende."},
+{id:"l8",place:"logement",lvl:3,type:"choice",q:"Bien que le loyer ___ élevé, l'appartement me plaît.",opts:["soit","est","sera"],a:"soit",
+ hint:"« Bien que » always takes the subjunctive, even when the fact is certain. Which form is the subjunctive of « être »?",
+ hintFr:"« Bien que » demande toujours le subjonctif, même quand le fait est certain. Quelle forme est le subjonctif d'« être » ?",
+ say:"Bien que le loyer soit élevé, l'appartement me plaît.",en:"Although the rent is high, I like the flat.",
+ ruleFr:"Bien que + subjonctif : bien que ce soit cher.",
+ ruleEn:"Bien que + subjunctive: bien que ce soit cher."},
+
+/* ---- travail ---- */
+{id:"t1",place:"travail",lvl:1,type:"choice",q:"J'___ un courriel à mon collègue.",opts:["envoie","envoies","envoyer"],a:"envoie",
+ hint:"The subject is « je ». The -s ending belongs to another person: which one?",
+ hintFr:"Le sujet est « je ». La terminaison -s appartient à une autre personne : laquelle ?",
+ say:"J'envoie un courriel à mon collègue.",en:"I'm sending an email to my colleague.",
+ ruleFr:"Présent : j'envoie, tu envoies, il envoie. « Courriel » est le mot québécois pour email.",
+ ruleEn:"Present: j'envoie, tu envoies. « Courriel » is the Québec word for email."},
+{id:"t2",place:"travail",lvl:1,type:"type",q:"Nous ___ une réunion demain.",answers:["avons"],
+ hint:"« Nous » + « avoir » in the present: the ending is -ons.",
+ hintFr:"« Nous » + « avoir » au présent : la terminaison est -ons.",
+ say:"Nous avons une réunion demain.",en:"We have a meeting tomorrow.",
+ ruleFr:"Avoir au présent : nous avons.",
+ ruleEn:"Avoir in the present: nous avons."},
+{id:"t3",place:"travail",lvl:1,type:"choice",q:"Mon collègue ___ malade aujourd'hui.",opts:["est","es","êtes"],a:"est",
+ hint:"The subject is « mon collègue », which is third person singular, not « tu ».",
+ hintFr:"Le sujet est « mon collègue », donc la 3e personne du singulier, pas « tu ».",
+ say:"Mon collègue est malade aujourd'hui.",en:"My colleague is off sick today.",
+ ruleFr:"Être : il / elle / on est.",
+ ruleEn:"Être: il / elle est."},
+{id:"t4",place:"travail",lvl:2,type:"type",q:"Je ___ vous aider demain matin.",answers:["peux"],
+ hint:"The verb is « pouvoir » with « je ». Its stem changes from pouv- to peu- in the present.",
+ hintFr:"Le verbe est « pouvoir » avec « je » : le radical passe de pouv- à peu- au présent.",
+ say:"Je peux vous aider demain matin.",en:"I can help you tomorrow morning.",
+ ruleFr:"Pouvoir : je peux, tu peux, il peut, nous pouvons.",
+ ruleEn:"Pouvoir: je peux, tu peux, il peut."},
+{id:"t5",place:"travail",lvl:2,type:"type",q:"Il faut que tu ___ ce dossier avant midi.",answers:["finisses"],
+ hint:"« Il faut que » takes the subjunctive. « Finir » is a regular -ir verb: the subjunctive adds -isses to the stem fin-.",
+ hintFr:"« Il faut que » demande le subjonctif. « Finir » est régulier en -ir : on ajoute -isses au radical fin-.",
+ say:"Il faut que tu finisses ce dossier avant midi.",en:"You need to finish this file before noon.",
+ ruleFr:"Subjonctif présent : que je finisse, que tu finisses, qu'il finisse.",
+ ruleEn:"Present subjunctive: que je finisse, que tu finisses."},
+{id:"t6",place:"travail",lvl:2,type:"choice",q:"Je travaille ici ___ deux ans.",opts:["depuis","pendant","pour"],a:"depuis",
+ hint:"The action started in the past and is still true now. Which word marks that, with a verb in the present?",
+ hintFr:"L'action a commencé dans le passé et continue : quel mot marque cela, avec un verbe au présent ?",
+ say:"Je travaille ici depuis deux ans.",en:"I've worked here for two years.",
+ ruleFr:"« Depuis » + durée, avec un verbe au présent, pour une action qui continue.",
+ ruleEn:"« Depuis » + duration with a present tense, for something still going on."},
+{id:"t7",place:"travail",lvl:3,type:"type",q:"Si j'___ plus de temps, je prendrais ce projet.",answers:["avais"],
+ hint:"The result is « prendrais », a conditional. The « si » half therefore takes the imperfect of « avoir ».",
+ hintFr:"Le résultat est « prendrais », au conditionnel : la partie « si » demande l'imparfait d'« avoir ».",
+ say:"Si j'avais plus de temps, je prendrais ce projet.",en:"If I had more time, I would take this project.",
+ ruleFr:"Si + imparfait → conditionnel présent.",
+ ruleEn:"If + imperfect → present conditional."},
+{id:"t8",place:"travail",lvl:3,type:"choice",q:"Le rapport sera envoyé ___ la fin de la semaine.",opts:["avant","devant","depuis"],a:"avant",
+ hint:"You need the word that places the action earlier than a deadline, not in front of a building.",
+ hintFr:"Il faut le mot qui situe l'action plus tôt qu'une échéance, pas devant un bâtiment.",
+ say:"Le rapport sera envoyé avant la fin de la semaine.",en:"The report will be sent before the end of the week.",
+ ruleFr:"« Avant » marque l'antériorité ; « devant » est un lieu.",
+ ruleEn:"« Avant » marks time before; « devant » is a place (in front of)."},
+
+/* ---- santé ---- */
+{id:"s1",place:"sante",lvl:1,type:"choice",q:"J'ai ___ à la tête depuis hier.",opts:["mal","douleur","malade"],a:"mal",
+ hint:"French builds this with a fixed expression: avoir ___ à + part of the body.",
+ hintFr:"Le français emploie une expression fixe : avoir ___ à + partie du corps.",
+ say:"J'ai mal à la tête depuis hier.",en:"I've had a headache since yesterday.",
+ ruleFr:"Avoir mal à : j'ai mal à la tête, au dos, aux dents.",
+ ruleEn:"Avoir mal à: j'ai mal à la tête (headache), au dos (backache)."},
+{id:"s2",place:"sante",lvl:1,type:"type",q:"J'ai mal ___ ventre.",answers:["au"],
+ hint:"« Ventre » is masculine, and « à + le » contracts into one short word.",
+ hintFr:"« Ventre » est masculin, et « à + le » se contracte en un seul mot.",
+ say:"J'ai mal au ventre.",en:"I have a stomach ache.",
+ ruleFr:"à + le = au : mal au ventre ; à + la = à la : mal à la tête.",
+ ruleEn:"à + le = au; à + la stays à la."},
+{id:"s3",place:"sante",lvl:1,type:"choice",q:"Je voudrais ___ rendez-vous avec le médecin.",opts:["un","une","de"],a:"un",
+ hint:"« Rendez-vous » is masculine and singular, even though it ends in -s.",
+ hintFr:"« Rendez-vous » est masculin singulier, même s'il finit par -s.",
+ say:"Je voudrais un rendez-vous avec le médecin.",en:"I would like an appointment with the doctor.",
+ ruleFr:"Nom masculin singulier : un rendez-vous.",
+ ruleEn:"Masculine singular: un rendez-vous."},
+{id:"s4",place:"sante",lvl:2,type:"type",q:"J'___ de la fièvre depuis trois jours.",answers:["ai"],
+ hint:"With « depuis » + a duration, French keeps the present tense, so you need the present of « avoir » with « je ».",
+ hintFr:"Avec « depuis » + une durée, le français garde le présent : il faut le présent d'« avoir » avec « je ».",
+ say:"J'ai de la fièvre depuis trois jours.",en:"I've had a fever for three days.",
+ ruleFr:"Avec « depuis » + durée, on emploie le présent : j'ai de la fièvre depuis trois jours.",
+ ruleEn:"With « depuis » + duration, French uses the present tense."},
+{id:"s5",place:"sante",lvl:2,type:"type",q:"Prenez un comprimé ___ jour.",answers:["par"],
+ hint:"The dose is one a day, so you need the frequency preposition, the one from « par mois ».",
+ hintFr:"La dose est d'un comprimé chaque jour : il faut la préposition de fréquence, celle de « par mois ».",
+ say:"Prenez un comprimé par jour.",en:"Take one tablet a day.",
+ ruleFr:"« Par jour » = chaque jour : un comprimé par jour.",
+ ruleEn:"« Par jour » = each day: one tablet a day."},
+{id:"s6",place:"sante",lvl:2,type:"choice",q:"Le médecin m'a ___ un arrêt de travail.",opts:["donné","donne","donner"],a:"donné",
+ hint:"The auxiliary « m'a » is there, so the verb is in the passé composé: which form is the past participle?",
+ hintFr:"L'auxiliaire « m'a » est là : le verbe est au passé composé. Quelle forme est le participe passé ?",
+ say:"Le médecin m'a donné un arrêt de travail.",en:"The doctor gave me a sick note.",
+ ruleFr:"Passé composé : il m'a donné.",
+ ruleEn:"Passé composé: il m'a donné."},
+{id:"s7",place:"sante",lvl:3,type:"type",q:"Il faut que vous ___ ce médicament pendant une semaine.",answers:["preniez"],
+ hint:"« Il faut que » takes the subjunctive, and « prendre » is irregular there: que je prenne, que vous pren___.",
+ hintFr:"« Il faut que » demande le subjonctif, et « prendre » y est irrégulier : que je prenne, que vous pren___.",
+ say:"Il faut que vous preniez ce médicament pendant une semaine.",en:"You need to take this medicine for a week.",
+ ruleFr:"Subjonctif : que je prenne, que vous preniez.",
+ ruleEn:"Subjunctive: que je prenne, que vous preniez."},
+{id:"s8",place:"sante",lvl:3,type:"choice",q:"Bien que je ___ fatigué, je vais travailler.",opts:["sois","suis","serai"],a:"sois",
+ hint:"« Bien que » takes the subjunctive every time. Which of the three is the subjunctive of « être » with « je »?",
+ hintFr:"« Bien que » demande toujours le subjonctif. Laquelle des trois formes est le subjonctif d'« être » avec « je » ?",
+ say:"Bien que je sois fatigué, je vais travailler.",en:"Although I'm tired, I'm going to work.",
+ ruleFr:"Bien que + subjonctif : bien que je sois.",
+ ruleEn:"Bien que + subjunctive: bien que je sois."},
+
+/* ---- canada ---- */
+{id:"i1",place:"canada",lvl:1,type:"choice",q:"Je voudrais ___ un dossier de résidence permanente.",opts:["déposer","dépose","déposé"],a:"déposer",
+ hint:"After « voudrais », the second verb does not change form. Which one is the unchanged form?",
+ hintFr:"Après « voudrais », le deuxième verbe ne change pas de forme. Laquelle est la forme de base ?",
+ say:"Je voudrais déposer un dossier de résidence permanente.",en:"I would like to submit a permanent residence application.",
+ ruleFr:"Vouloir + infinitif : je voudrais déposer.",
+ ruleEn:"Vouloir + infinitive: je voudrais déposer."},
+{id:"i2",place:"canada",lvl:1,type:"type",q:"J'habite au Canada ___ deux ans.",answers:["depuis"],
+ hint:"You still live there now, and the verb is in the present. Which word marks « since / for » with that tense?",
+ hintFr:"Tu y habites encore, et le verbe est au présent. Quel mot marque « since / for » avec ce temps ?",
+ say:"J'habite au Canada depuis deux ans.",en:"I have lived in Canada for two years.",
+ ruleFr:"Depuis + durée + présent : j'habite ici depuis deux ans.",
+ ruleEn:"Depuis + duration + present tense."},
+{id:"i3",place:"canada",lvl:1,type:"choice",q:"Mon niveau de français ___ B1.",opts:["est","es","sont"],a:"est",
+ hint:"The subject is « mon niveau », singular third person, not « tu » or « ils ».",
+ hintFr:"Le sujet est « mon niveau », 3e personne du singulier, pas « tu » ni « ils ».",
+ say:"Mon niveau de français est B1.",en:"My French level is B1.",
+ ruleFr:"Être : il / elle / on est.",
+ ruleEn:"Être: il / elle est."},
+{id:"i4",place:"canada",lvl:2,type:"type",q:"Je ___ passer le TEF Canada cette année.",answers:["dois"],
+ hint:"« Devoir » with « je » in the present is a short irregular form ending in -ois.",
+ hintFr:"« Devoir » avec « je » au présent est une forme courte et irrégulière en -ois.",
+ say:"Je dois passer le TEF Canada cette année.",en:"I have to take the TEF Canada this year.",
+ ruleFr:"Devoir : je dois, tu dois, il doit.",
+ ruleEn:"Devoir: je dois, tu dois, il doit."},
+{id:"i5",place:"canada",lvl:2,type:"choice",q:"Le test ___ lieu à Paris en mars.",opts:["a","as","ai"],a:"a",
+ hint:"The subject is « le test », third person singular. And here the verb has no accent, unlike the preposition.",
+ hintFr:"Le sujet est « le test », 3e personne du singulier. Ici, le verbe n'a pas d'accent, contrairement à la préposition.",
+ say:"Le test a lieu à Paris en mars.",en:"The test takes place in Paris in March.",
+ ruleFr:"Avoir : il a. « A » sans accent = verbe ; « à » avec accent = préposition.",
+ ruleEn:"« A » without accent is the verb; « à » with accent is the preposition."},
+{id:"i6",place:"canada",lvl:2,type:"type",q:"Il faut que je ___ mes relevés bancaires.",answers:["fournisse"],
+ hint:"« Il faut que » takes the subjunctive. « Fournir » is a regular -ir verb, so the subjunctive adds -isse to the stem fourn-.",
+ hintFr:"« Il faut que » demande le subjonctif. « Fournir » est régulier en -ir : on ajoute -isse au radical fourn-.",
+ say:"Il faut que je fournisse mes relevés bancaires.",en:"I need to provide my bank statements.",
+ ruleFr:"Subjonctif : que je fournisse.",
+ ruleEn:"Subjunctive: que je fournisse."},
+{id:"i7",place:"canada",lvl:3,type:"choice",q:"Au Québec, « bienvenue » veut souvent dire :",opts:["de rien","bienvenue chez moi","bon voyage"],a:"de rien",
+ hint:"In Québec the word is the answer you give when someone thanks you, not only a greeting at the door.",
+ hintFr:"Au Québec, ce mot est la réponse quand quelqu'un te remercie, pas seulement un accueil à la porte.",
+ say:"Merci ! — Bienvenue !",en:"Thanks! — You're welcome!",
+ ruleFr:"Au Québec, « bienvenue » s'emploie comme « de rien », surtout à l'oral. En France, on dit « de rien » ou « je vous en prie ».",
+ ruleEn:"In Québec, « bienvenue » works as « you're welcome ». In France you'd say « de rien » or « je vous en prie »."},
+{id:"i8",place:"canada",lvl:3,type:"type",q:"Si j'obtenais le niveau NCLC 7, je ___ déposer ma demande.",answers:["pourrais"],
+ hint:"« Si » + imperfect (« j'obtenais ») → conditional. « Pouvoir » with « je » in the conditional is one word, ending in -ais.",
+ hintFr:"« Si » + imparfait (« j'obtenais ») → conditionnel. « Pouvoir » avec « je » au conditionnel finit par -ais.",
+ say:"Si j'obtenais le niveau NCLC 7, je pourrais déposer ma demande.",en:"If I reached NCLC 7, I could submit my application.",
+ ruleFr:"Si + imparfait → conditionnel présent : je pourrais.",
+ ruleEn:"If + imperfect → present conditional: je pourrais."}
+];
+/* ---------- town ---------- */
+function renderTown(){
+ const el=$('#plots');
+ el.innerHTML=BUILDINGS.map(b=>{
+  const built=S.built.includes(b.id);
+  if(built)return `<button class="plot built" data-id="${b.id}" aria-label="${b.fr}">${art(b.id)}</button>`;
+  const can=S.mots>=b.cost;
+  return `<button class="plot empty ${can?'can':''}" data-id="${b.id}" aria-label="${b.fr}, ${b.cost} mots">
+    <span class="ghost">${art(b.id)}</span>
+    <span class="cost">${can?'<span class="plus">+</span>':''}<b>${b.cost}</b><small>mots</small></span>
+  </button>`;
+ }).join('');
+ el.querySelectorAll('.plot').forEach(p=>p.onclick=()=>tapPlot(p.dataset.id));
+ $('#townNote').textContent = S.built.length===BUILDINGS.length
+   ? "Ta ville est complète. Maintenant, fais-la vivre : cinq phrases par jour."
+   : `${S.built.length} bâtiment${S.built.length>1?'s':''} sur 12 · chaque bâtiment ajoute un bonus de mots`;
+}
+function tapPlot(id){
+ const b=BUILDINGS.find(x=>x.id===id);
+ if(S.built.includes(id)){toast(`${b.fr} · ${b.en}`);return;}
+ openSheet(`<h3>${b.fr}</h3><p>${b.en} — ${b.desc}</p>
+  <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">
+    <div style="width:74px;height:74px;flex:none">${art(b.id)}</div>
+    <div style="font-size:15px"><b>${b.cost} mots</b><br><span style="color:var(--ink-soft);font-size:13px">Tu as ${S.mots} mots</span></div>
+  </div>
+  <button class="btn primary" id="doBuild" style="width:100%" ${S.mots<b.cost?'disabled':''}>
+    ${S.mots<b.cost?'Encore '+ (b.cost-S.mots) +' mots':'Construire'}</button>
+  <button class="btn ghost" id="cancelBuild" style="width:100%;margin-top:8px">Plus tard</button>`);
+ $('#cancelBuild').onclick=closeSheet;
+ const btn=$('#doBuild');
+ if(btn&&!btn.disabled)btn.onclick=()=>{
+  S.mots-=b.cost;S.built.push(b.id);save();closeSheet();header();renderTown();
+  toast(`${b.fr} est construite !`);
+  if(id==='ambassade')setTimeout(()=>toast("La route vers le Canada est ouverte 🍁"),2400);
+ };
+}
+function openSheet(html){$('#sheetInner').innerHTML=html;$('#sheet').classList.add('on');}
+function closeSheet(){$('#sheet').classList.remove('on');}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet();};
+
+/* ---------- places ---------- */
+function renderPlaces(){
+ const lv=level();
+ $('#places').innerHTML=PLACES.map(p=>{
+  const total=ITEMS.filter(i=>i.place===p.id&&i.lvl<=lv).length;
+  const done=ITEMS.filter(i=>i.place===p.id&&i.lvl<=lv&&S.seen[i.id]).length;
+  return `<button class="place" data-place="${p.id}">
+    <div class="av"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#8f3d22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICON[p.av]}</svg></div>
+    <div class="t"><b>${p.fr}</b><span>${p.en} · ${done}/${total} phrases à ton niveau</span></div>
+    <div class="go">›</div></button>`;
+ }).join('');
+ $('#places').querySelectorAll('.place').forEach(b=>b.onclick=()=>startSession(b.dataset.place));
+}
+
+/* ---------- session ---------- */
+let sess=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function pick(place,n){
+ const lv=level();
+ const p=ITEMS.filter(i=>(place==='mix'||i.place===place)&&i.lvl<=lv);
+ const unseen=shuffle(p.filter(i=>!S.seen[i.id]).slice());
+ const seen=shuffle(p.filter(i=>S.seen[i.id]).slice());
+ return unseen.slice(0,n).concat(seen.slice(0,Math.max(0,n-unseen.length)));
+}
+function startSession(place){
+ const items=pick(place,5);
+ if(!items.length){toast('Rien à pratiquer ici pour le moment.');return;}
+ sess={place,items,i:0,correct:0,gained:0,done:false};
+ go('s-play');renderQ();
+}
+function placeName(id){if(id==='mix')return 'Défi du jour';const p=PLACES.find(x=>x.id===id);return p?p.fr:'';}
+function renderQ(){
+ const it=sess.items[sess.i];
+ $('#pbar').innerHTML=sess.items.map((_,k)=>`<i class="${k<=sess.i?'on':''}"></i>`).join('');
+ const pl=PLACES.find(x=>x.id===sess.place);
+ $('#sceneLine').innerHTML=`<div class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8f3d22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICON[sess.place==='mix'?'mix':pl.av]}</svg></div>
+   <div><b>${placeName(sess.place)}</b><span>${pl?pl.intro:'Cinq phrases, un peu partout en ville.'}</span></div>`;
+ const body = it.type==='choice'
+  ? it.opts.map((o,k)=>`<button class="opt" data-opt="${k}">${o}</button>`).join('')
+  : `<input type="text" id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…">`;
+ $('#qcard').innerHTML=`
+  <div class="qmeta"><span>${placeName(sess.place)}</span><span>${sess.i+1} / ${sess.items.length}</span></div>
+  <p class="prompt">${it.q.replace('___','<span class="gap">___</span>')}</p>
+  <p class="gl">Complète la phrase · complete the sentence</p>
+  ${body}
+  <div class="row" style="margin-top:12px">
+    <button class="btn ghost small" id="listen" style="flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="vertical-align:-2px"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 010 8" stroke-linecap="round"/></svg> Écouter</button>
+    <button class="btn ghost small" id="hintBtn" style="flex:none">Indice</button>
+    <button class="btn primary small" id="check">Vérifier</button>
+  </div>
+  <div id="fb"></div>`;
+ $('#listen').onclick=()=>speak(it.say);
+ $('#hintBtn').onclick=()=>{
+  const f=$('#fb');
+  if(f.dataset.hint)return;
+  f.dataset.hint='1';
+  f.innerHTML=`<div class="hintbox"><b>Indice.</b> ${it.hint}<br><span style="color:#7a6650">${it.hintFr}</span></div>`;
+ };
+ let sel=null;
+ $('#qcard').querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
+  $('#qcard').querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+  o.classList.add('sel');sel=+o.dataset.opt;
+ });
+ $('#check').onclick=()=>{
+  const it2=it;
+  let ok=false,given='';
+  if(it2.type==='choice'){
+   if(sel===null){toast('Choisis une réponse');return;}
+   given=it2.opts[sel];ok=(given===it2.a);
+  }else{
+   const v=($('#ans').value||'').trim();
+   if(!v){toast('Écris ta réponse');return;}
+   given=v;ok=it2.answers.some(a=>norm(a)===norm(v));
+  }
+  answer(it2,ok,given);
+ };
+ const inp=$('#ans');
+ if(inp){inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#check').click();}};}
+}
+function answer(it,ok,given){
+ const gain = ok ? ((S.seen[it.id]?3:6)+perk()) : 0;
+ if(ok){S.mots+=gain;S.earned+=gain;S.correct+=1;sess.correct+=1;sess.gained+=gain;}
+ if(!S.seen[it.id]){S.seen[it.id]=1;}
+ save();header();
+ const correctTxt = it.type==='choice'?it.a:it.answers[0];
+ $('#qcard').querySelectorAll('.opt').forEach(o=>{
+  o.disabled=true;
+  if(o.textContent===it.a)o.classList.add('correct');
+  else if(o.classList.contains('sel'))o.classList.add('wrong');
+ });
+ const inp=$('#ans');if(inp)inp.disabled=true;
+ $('#check').disabled=true;
+ $('#fb').innerHTML=`
+  <div class="fb ${ok?'ok':'no'}">
+    <div class="head">${ok?'✓ Exact':'✗ Pas tout à fait'}${ok?`<span style="margin-left:auto;color:var(--green);font-size:13px">+${gain} mots</span>`:''}</div>
+    <div class="ans">${it.say}</div>
+    <div class="en">${it.en}${ok?'':` · la réponse : <b>${correctTxt}</b>`}</div>
+    <div class="rule"><div class="lab">La règle · the rule</div>
+      <div class="fr">${it.ruleFr}</div>
+      <div class="ren">${it.ruleEn}</div></div>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn primary" id="next" style="width:100%">${sess.i+1<sess.items.length?'Suivant':'Voir le résultat'}</button></div>`;
+ $('#next').onclick=()=>{
+  if(sess.i+1<sess.items.length){sess.i++;renderQ();}
+  else endSession();
+ };
+ $('#next').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function endSession(){
+ const firstToday=S.last!==today();
+ let bonus=4;if(firstToday)bonus+=10;
+ S.mots+=bonus;S.earned+=bonus;sess.gained+=bonus;
+ if(firstToday){S.streak = (S.last===yesterday()?S.streak+1:1);S.last=today();}
+ S.sessions+=1;save();header();
+ $('#rBig').textContent='+'+sess.gained;
+ $('#rCorrect').textContent=sess.correct;
+ $('#rTotal').textContent=sess.items.length;
+ $('#rStreak').textContent=S.streak;
+ const lines=[
+  "Cinq phrases de plus, et ta ville grandit.",
+  "Tu viens de vivre un peu en français.",
+  "Chaque jour compte. Reviens demain.",
+  "Ta vie en français se construit phrase par phrase."
+ ];
+ $('#rLine').textContent=lines[Math.floor(Math.random()*lines.length)];
+ const nb=BUILDINGS.find(b=>!S.built.includes(b.id));
+ if(nb){
+  const pct=Math.min(100,Math.round(S.mots/nb.cost*100));
+  $('#rNext').innerHTML=`<div class="card" style="padding:14px">
+    <div style="display:flex;gap:10px;align-items:center">
+      <div style="width:46px;height:46px;flex:none">${art(nb.id)}</div>
+      <div style="flex:1">
+        <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)">Prochain bâtiment</div>
+        <b style="font-size:16px">${nb.fr}</b>
+      </div>
+      <div style="font-size:13px;color:${S.mots>=nb.cost?'var(--green)':'var(--ink-soft)'};text-align:right;font-weight:${S.mots>=nb.cost?'700':'400'}">${S.mots>=nb.cost?'Prêt à<br>construire':S.mots+' / '+nb.cost+'<br>mots'}</div>
+    </div>
+    <div class="bar" style="margin:10px 0 0"><i style="width:${pct}%"></i></div>
+  </div>`;
+ } else { $('#rNext').innerHTML=''; }
+ go('s-result');renderTown();renderPlaces();renderProgress();
+}
+
+/* ---------- progress ---------- */
+function renderProgress(){
+ const lv=level();
+ $('#pName').textContent=S.name?`Bonjour ${S.name}. Voici où tu en es.`:'Voici où tu en es.';
+ $('#pLevel').textContent=LEVEL_NAME[lv];
+ const marks=[0,80,200];
+ if(lv<3){
+  const from=marks[lv-1],to=marks[lv];
+  const pct=Math.max(0,Math.min(100,Math.round((S.correct-from)/(to-from)*100)));
+  $('#pBar').style.width=pct+'%';
+  $('#pNext').textContent=`${to-S.correct} bonnes réponses → ${LEVEL_NAME[lv+1]}`;
+ }else{
+  $('#pBar').style.width='100%';
+  $('#pNext').textContent='Niveau le plus haut du jeu';
+ }
+ $('#pCorrect').textContent=S.correct;
+ $('#pBuilt').textContent=`${S.built.length} / ${BUILDINGS.length}`;
+ $('#pEarned').textContent=S.earned;
+ $('#pPerk').textContent=`+${perk()} par phrase`;
+ $('#pNclc').textContent=LEVEL_NAME[lv];
+ $('#pNameVal').textContent=S.name||'—';
+ $('#pVoice').textContent=S.voice?'activée':'désactivée';
+ $('#pUrl').textContent=(location.host+location.pathname).replace(/\/$/,'');
+}
+
+/* ---------- wire ---------- */
+$('#playDaily').onclick=()=>startSession('mix');
+$('#choosePlace').onclick=()=>go('s-choose');
+$('#rBack').onclick=()=>go('s-town');
+$('#rAgain').onclick=()=>startSession(sess?sess.place:'mix');
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.go));
+$('#editName').onclick=()=>{
+ const n=prompt('Ton prénom ?',S.name||'');
+ if(n!==null){S.name=n.trim();save();renderProgress();toast('Bonjour '+(S.name||'toi'));}
+};
+$('#toggleVoice').onclick=()=>{S.voice=!S.voice;save();renderProgress();toast(S.voice?'Voix activée':'Voix désactivée');};
+$('#copyLink').onclick=async()=>{
+ const url=location.href;
+ try{await navigator.clipboard.writeText(url);toast('Lien copié');}
+ catch(e){prompt('Copie ce lien :',url);}
+};
+$('#reset').onclick=()=>{
+ if(confirm('Effacer la ville et recommencer à zéro ?')){
+  try{localStorage.removeItem(KEY);}catch(e){}
+  location.reload();
+ }
+};
+
+/* first run */
+function firstRun(){
+ openSheet(`<h3 class="serif">Bienvenue dans ta ville</h3>
+  <p>Cinq phrases par jour. Chaque bonne réponse rapporte des mots, et les mots construisent ta ville : le marché, l'école, la clinique, l'ambassade.</p>
+  <p style="margin-top:-6px">Five sentences a day. Words build the town.</p>
+  <div class="field"><label>Ton prénom (facultatif)</label>
+    <input type="text" id="introName" autocomplete="off" placeholder="Ton prénom"></div>
+  <button class="btn primary" id="startNow" style="width:100%;margin-top:14px">Commencer</button>`);
+ $('#startNow').onclick=()=>{
+  const v=($('#introName').value||'').trim();
+  if(v)S.name=v;
+  S.last=null;save();closeSheet();header();renderProgress();
+  setTimeout(()=>startSession('mix'),200);
+ };
+}
+header();renderTown();renderPlaces();renderProgress();
+if(!S.name && !S.sessions)firstRun();
+</script>
+</body>
+</html>
