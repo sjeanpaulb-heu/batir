@@ -440,6 +440,30 @@ body{background:#182b30;background-image:radial-gradient(120% 70% at 50% 0%,#274
 .spot.built .glow{opacity:1}
 .spot.built .pin{border-color:rgba(47,90,60,.55)}
 
+/* ================= how to play / question help ================= */
+#howBtn{position:absolute;right:12px;top:56px;z-index:9;background:rgba(255,252,244,.94);border:1px solid rgba(140,110,70,.3);
+  border-radius:16px;padding:9px 12px;font:inherit;font-size:12.5px;font-weight:700;color:#4a3a26;
+  box-shadow:0 6px 16px rgba(70,44,20,.22);display:flex;gap:6px;align-items:center}
+.askbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f7efd9;border:1px solid rgba(217,164,65,.6);
+  border-radius:12px;padding:8px 11px;margin:0 0 12px}
+.askbar b{font-size:14px;color:#1f3a35}
+.askbar .en{font-size:12.5px;color:#50706b}
+.prompt .gap{display:inline-block;min-width:2.1em;margin:0 .1em;border-bottom:3px dotted #d9a441;color:#b4552f;
+  text-align:center;font-weight:700;line-height:1.1}
+.mean,.hintline{font-size:13.5px;color:#3f3d35;border-radius:10px;padding:9px 11px;margin:0 0 9px;line-height:1.45}
+.mean{background:#fffdf6;border:1px solid var(--line);border-left:4px solid #50706b}
+.hintline{background:#f7efd9;border:1px solid rgba(217,164,65,.6)}
+.mean .lab,.hintline .lab{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#50706b;margin-bottom:3px}
+.howlink{display:block;width:100%;text-align:center;margin-top:14px;font-size:12.5px}
+.howstep{display:flex;gap:9px;font-size:14px;line-height:1.45;margin:0 0 10px;color:#3a382f}
+.howstep b.n{flex:none;width:22px;height:22px;border-radius:50%;background:#1f3a35;color:#f7efd9;font-size:12px;
+  display:flex;align-items:center;justify-content:center;margin-top:1px}
+.howex{background:#fffdf6;border:1px solid var(--line);border-left:4px solid #d9a441;border-radius:12px;
+  padding:11px 12px;margin:2px 0 12px;font-size:14px;line-height:1.5;color:#3a382f}
+.howex .lab{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#50706b}
+.howex .q{font-family:Georgia,serif;font-size:17px;color:#1f3a35;margin:4px 0 6px}
+.howex .gap{color:#b4552f;font-weight:700}
+
 </style>
 </head>
 <body>
@@ -464,7 +488,7 @@ body{background:#182b30;background-image:radial-gradient(120% 70% at 50% 0%,#274
           <div id="plots2"></div>
           <div id="player" aria-hidden="true"></div>
         </div>
-        <button id="planBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg> Plan</button>
+        <button id="planBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg> Plan</button><button id="howBtn" aria-label="Comment jouer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 114 2.3c-.9.6-1.6 1.2-1.6 2.4"/><path d="M12 17.2h.01"/></svg> Aide</button>
         <div id="hintWalk">Glisse le pouce pour marcher</div>
         <div id="joy"><div class="knob"></div></div>
         <div id="action">
@@ -1701,7 +1725,7 @@ function build(b){
  function end(e){if(jid!==e.pointerId)return;jid=null;joy.on=false;joy.x=0;joy.y=0;knob.style.transform='translate(0,0)';}
  joyEl.addEventListener('pointerup',end);joyEl.addEventListener('pointercancel',end);
  stage.addEventListener('pointerdown',function(e){
-  if(e.target.closest('#joy,#action,#planBtn,#vnote'))return;
+  if(e.target.closest('#joy,#action,#planBtn,#howBtn,#vnote'))return;
   const r=stage.getBoundingClientRect();
   const wx=(e.clientX-r.left)/scale+cam.x,wy=(e.clientY-r.top)/scale+cam.y;
   let tx=wx,ty=wy,best=1e9;
@@ -1766,23 +1790,24 @@ function renderQ(){
   '<div><b>'+placeName(sess.place)+'</b><span>'+(INTRO[sess.place]||'Cinq phrases, un peu partout en ville.')+'</span></div>';
  const body=it.type==='choice'
   ? it.opts.map(function(o,k){return '<button class="opt" data-opt="'+k+'">'+o+'</button>';}).join('')
-  : '<input type="text" id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…">';
+  : '<input type="text" id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Le mot qui manque…">';
+ const instr=it.type==='choice'
+  ? 'Touche le mot qui manque, puis Vérifier · tap the missing word, then Check'
+  : 'Écris seulement le mot qui manque (un mot), puis Vérifier · type just the missing word, then Check';
  $('#qcard').innerHTML=
   '<div class="qmeta"><span>'+placeName(sess.place)+'</span><span>'+(sess.i+1)+' / '+sess.items.length+'</span></div>'+
-  '<p class="prompt">'+it.q.replace('___','<span class="gap">___</span>')+'</p>'+
-  '<p class="gl">Complète la phrase · complete the sentence</p>'+body+
+  '<div class="askbar"><b>Il manque un mot</b><span class="en">one word is missing</span></div>'+
+  '<p class="prompt">'+it.q.replace('___','<span class="gap">?</span>')+'</p>'+
+  '<div class="mean"><span class="lab">Sens · meaning</span>'+it.en+'</div>'+
+  '<div class="hintline"><span class="lab">Indice · hint</span>'+it.hint+'</div>'+
+  '<p class="gl">'+instr+'</p>'+body+
   '<div class="row" style="margin-top:12px">'+
    '<button class="spk" id="listen" style="flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 010 8" stroke-linecap="round"/></svg> Écouter</button>'+
-   '<button class="btn ghost small" id="hintBtn" style="flex:none">Indice</button>'+
    '<button class="btn primary small" id="check">Vérifier</button></div>'+
-  '<div id="fb"></div>';
+  '<div id="fb"></div>'+
+  '<button class="linkish howlink" id="howBtn2">Comment jouer ? · how to play</button>';
  $('#listen').onclick=function(){unlock();speak(it.q.replace('___','euh'),true);};
- $('#hintBtn').onclick=function(){
-  const f=$('#fb');
-  if(f.dataset.hint)return;
-  f.dataset.hint='1';
-  f.innerHTML='<div class="hintbox"><b>Indice.</b> '+it.hint+'<br><span style="color:#7a6650">'+it.hintFr+'</span></div>';
- };
+ $('#howBtn2').onclick=showHowTo;
  let sel=null;
  $('#qcard').querySelectorAll('.opt').forEach(function(o){
   o.onclick=function(){
@@ -1797,7 +1822,8 @@ function renderQ(){
    given=it.opts[sel];ok=(given===it.a);
   }else{
    const v=($('#ans').value||'').trim();
-   if(!v){toast('Écris ta réponse');return;}
+   if(!v){toast('Écris le mot qui manque');return;}
+   if(v.split(/\s+/).length>2){toast('Un seul mot suffit · just the missing word');return;}
    given=v;ok=it.answers.some(function(a){return norm(a)===norm(v);});
   }
   answer(it,ok,given);
@@ -1995,6 +2021,7 @@ function openPlan(){
 
 /* ================= wire ================= */
 $('#planBtn').onclick=openPlan;
+if($('#howBtn'))$('#howBtn').onclick=showHowTo;
 $('#rBack').onclick=function(){go('s-town');resize();};
 $('#rAnswers').onclick=function(){renderAnswers(0);ansFrom='s-result';go('s-answers');};
 $('#ansBack').onclick=function(){go(ansFrom||'s-result');if(ansFrom==='s-town')resize();};
@@ -2025,12 +2052,33 @@ $('#vSafari').onclick=function(){location.href='x-safari-'+location.href;};
 $('#vClose').onclick=hideVNote;
 $('#sheet').onclick=function(e){if(e.target.id==='sheet')closeSheet();};
 
+/* ================= how to play ================= */
+function showHowTo(){
+ openSheet('<h3 class="serif">Comment jouer · how to play</h3>'+
+  '<div class="howstep"><b class="n">1</b><div>Walk to a place in the town: drag the round pad at the bottom left, then tap <b>Entrer</b>. Or tap <b>Plan</b> to jump straight there.</div></div>'+
+  '<div class="howstep"><b class="n">2</b><div>Each place gives you <b>5 sentences</b>. In every sentence <b>one word is missing</b>. It shows as a dotted slot with a <b>?</b>.</div></div>'+
+  '<div class="howstep"><b class="n">3</b><div>Either <b>tap</b> the right word, or <b>type</b> it in the box, then tap <b>Vérifier</b> (check).</div></div>'+
+  '<div class="howex"><span class="lab">Exemple</span>'+
+   '<div class="q">Je voudrais <span class="gap">?</span> beurre, s\u2019il vous plaît.</div>'+
+   '<div>Meaning: <i>I would like some butter, please.</i></div>'+
+   '<div style="margin-top:6px">The missing word is <b>du</b>. So: <b>Je voudrais du beurre</b>.</div>'+
+   '<div style="margin-top:6px">You tap <b>du</b>, then <b>Vérifier</b>. ✓</div></div>'+
+  '<div class="howstep"><b class="n">4</b><div>Every correct answer earns <b>mots</b> (words). Words build the buildings of the town.</div></div>'+
+  '<div class="howstep"><b class="n">5</b><div>Under each sentence you always see the <b>English meaning</b> and a <b>hint in English</b>. Tap <b>Écouter</b> to hear the sentence.</div></div>'+
+  '<button class="btn primary" id="howOk" style="width:100%;margin-top:14px">Compris · got it</button>');
+ $('#howOk').onclick=function(){
+  S.howto=1;save();closeSheet();
+  if(!S.name&&!S.sessions)setTimeout(firstRun,300);
+ };
+}
+
 /* ================= first run ================= */
 function firstRun(){
  openSheet('<h3 class="serif">Bienvenue dans ta ville</h3>'+
   '<p>Tu marches dans la ville. Chaque lieu te pose cinq phrases : le marché, la boulangerie, le café, l’école, l’ambassade. Chaque bonne réponse rapporte des mots, et les mots construisent les bâtiments.</p>'+
   '<p style="margin-top:-6px">Walk the town. Five sentences per place. Words build the buildings.</p>'+
   '<p style="margin-top:-4px">À la fin, tu peux voir tes réponses, les copier et me les envoyer sur WhatsApp en un bouton.</p>'+
+  '<p style="margin-top:-2px">Tap <b>Aide</b> at the top of the town to see how to play again, with an example.</p>'+
   '<div class="field"><label>Ton prénom (facultatif)</label><input type="text" id="introName" autocomplete="off" placeholder="Ton prénom"></div>'+
   '<button class="btn primary" id="startNow" style="width:100%;margin-top:14px">Commencer</button>'+
   '<p style="font-size:12.5px;margin:10px 0 0;text-align:center">Glisse le pouce en bas à gauche pour marcher.</p>');
@@ -2049,7 +2097,8 @@ function firstRun(){
 renderTown();header();renderProgress();
 resize();
 requestAnimationFrame(function(t){lastT=t;loop(t);});
-if(!S.name&&!S.sessions)firstRun();
+if(!S.howto)showHowTo();
+else if(!S.name&&!S.sessions)firstRun();
 
 </script>
 </body>
