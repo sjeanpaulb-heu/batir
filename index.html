@@ -577,6 +577,8 @@ body{background:#182b30;background-image:radial-gradient(120% 70% at 50% 0%,#274
           <button class="linkish" id="editName">Changer</button>
           <div class="kv" style="margin-top:6px"><span>Voix française</span><b id="pVoice">activée</b></div>
           <button class="linkish" id="toggleVoice">Activer / désactiver</button>
+          <div class="kv" style="margin-top:6px"><span>Écouter avant de répondre</span><b id="pListen">phrase complète</b></div>
+          <button class="linkish" id="toggleListen">Phrase complète ou pause au trou</button>
           <div id="vStatus" style="font-size:12.5px;color:var(--ink-soft);margin:2px 0 4px"></div>
           <button class="linkish" id="testVoice">Tester la voix</button>
           <div class="kv" style="margin-top:6px"><span>Le lien du jeu</span><b id="pUrl" style="font-size:12px"></b></div>
@@ -1442,13 +1444,13 @@ function chime(good){
  }catch(e){}
 }
 
-function speak(text,force){
+function speak(text,force,nocancel){
  if(!S.voice){if(force)toast('Voix désactivée · active-la dans Progrès');return;}
  if(!window.speechSynthesis){showVNote('no-api');return;}
  let started=false;
  try{
   loadVoices();
-  speechSynthesis.cancel();
+  if(!nocancel)speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);
   u.lang='fr-FR';u.rate=.92;u.pitch=1;u.volume=1;
   const v=frVoice();if(v){u.voice=v;u.lang=v.lang||'fr-FR';}
@@ -1783,6 +1785,32 @@ function startSession(place){
  sess={place:place,items:items,i:0,correct:0,gained:0,log:[]};
  go('s-play');renderQ();
 }
+/* ---- what Écouter says before answering: whole sentence, or a clear pause at the gap ---- */
+function listenMode(){return S.listenMode==='gap'?'gap':'full';}
+function listenSpeak(it){
+ if(listenMode()==='gap'){
+  const p=String(it.q||'').split('___');
+  if(p.length===2&&p[0].trim()&&p[1].trim()){
+   if(!S.voice){toast('Voix désactivée · active-la dans Progrès');return;}
+   if(!window.speechSynthesis){showVNote('no-api');return;}
+   try{
+    loadVoices();
+    speechSynthesis.cancel();
+    const v=frVoice();
+    [p[0].trim(),' , ',p[1].trim()].forEach(function(t,k){
+     const u=new SpeechSynthesisUtterance(t);
+     u.lang=v&&v.lang?v.lang:'fr-FR';u.rate=k===1?.55:.92;u.pitch=1;u.volume=k===1?.001:1;
+     if(v)u.voice=v;
+     if(k===0){u.onstart=function(){A.spoken=true;A.ok=true;hideVNote();voiceStatus();};}
+     speechSynthesis.speak(u);
+    });
+    return;
+   }catch(e){}
+  }
+ }
+ speak(it.say,true);
+}
+
 function renderQ(){
  const it=sess.items[sess.i];
  $('#pbar').innerHTML=sess.items.map(function(_,k){return '<i class="'+(k<=sess.i?'on':'')+'"></i>';}).join('');
@@ -1808,7 +1836,7 @@ function renderQ(){
    '<button class="btn primary small" id="check">Vérifier</button></div>'+
   '<div id="fb"></div>'+
   '<button class="linkish howlink" id="howBtn2">Comment jouer ? · how to play</button>';
- $('#listen').onclick=function(){unlock();speak(it.say,true);};
+ $('#listen').onclick=function(){unlock();listenSpeak(it);};
  $('#howBtn2').onclick=showHowTo;
  let sel=null;
  $('#qcard').querySelectorAll('.opt').forEach(function(o){
@@ -1982,6 +2010,7 @@ function renderProgress(){
  $('#pNclc').textContent=LEVEL_NAME[lv];
  $('#pNameVal').textContent=S.name||'—';
  $('#pVoice').textContent=S.voice?'activée':'désactivée';
+ const pl=$('#pListen');if(pl)pl.textContent=listenMode()==='gap'?'pause au trou':'phrase complète';
  $('#pUrl').textContent=(location.host+location.pathname).replace(/\/$/,'');
  const pc=$('#pAnsCount');
  if(pc)pc.textContent=S.log.length?(S.log.length+' session'+(S.log.length>1?'s':'')):'—';
@@ -2038,6 +2067,7 @@ $('#editName').onclick=function(){
 };
 $('#toggleVoice').onclick=function(){S.voice=!S.voice;save();renderProgress();toast(S.voice?'Voix activée':'Voix désactivée');if(S.voice)speak('La voix est activée.');};
 $('#testVoice').onclick=function(){unlock();speak('Bonjour, bienvenue à Bâtir. Ta ville grandit en français.',true);};
+if($('#toggleListen'))$('#toggleListen').onclick=function(){S.listenMode=listenMode()==='gap'?'full':'gap';save();renderProgress();toast(listenMode()==='gap'?'Écouter : pause au trou':'Écouter : phrase complète');unlock();const it=ITEMS.find(function(x){return x.type==='choice';});if(it)listenSpeak(it);};
 $('#copyLink').onclick=async function(){
  const url=location.href;
  try{await navigator.clipboard.writeText(url);toast('Lien copié');}
