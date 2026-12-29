@@ -174,7 +174,7 @@ a{color:var(--terra)}
 #world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #world svg.ground{position:absolute;left:0;top:0;display:block}
 .plot2{position:absolute;width:240px;height:240px;border:0;padding:0;background:transparent;cursor:pointer}
-.plot2 .art2{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 6px rgba(70,44,20,.22))}
+.plot2 .art2{width:100%;height:100%;display:block;filter:drop-shadow(0 12px 10px rgba(70,44,20,.24)) saturate(1.06)}
 .plot2 .art2 svg{width:100%;height:100%;display:block}
 .plot2.unbuilt .art2{opacity:.55;filter:grayscale(1) brightness(1.06) contrast(.9)}
 .plot2 .frame{position:absolute;left:34px;right:34px;top:70px;bottom:2px;border:3px dashed rgba(122,98,68,.34);border-radius:20px;background:rgba(255,255,255,.14)}
@@ -256,6 +256,76 @@ a{color:var(--terra)}
 .vill svg{width:100%;height:100%;display:block}
 @keyframes vwalk{from{transform:translate(0,0)}50%{transform:translate(6px,-230px)}to{transform:translate(-4px,-470px)}}
 
+/* ================= skin v2 ================= */
+body{background:#efe4cf}
+#app{background:linear-gradient(#fffdf8,#fff9ef 60%,#fdf3e2);box-shadow:0 0 0 1px rgba(120,90,50,.06)}
+.top{padding:calc(9px + env(safe-area-inset-top)) 14px 9px;background:linear-gradient(#fffdf8,#fdf6e8);border-bottom:1px solid #efe0c4}
+.brand{font-size:20px;letter-spacing:.16em}
+.stats{gap:7px}
+.chip{background:#fff;border:1px solid #ecdfc6;box-shadow:0 2px 6px rgba(80,50,20,.07);padding:4px 9px;font-size:12.5px}
+.chip.lvl{flex-direction:column;gap:0;align-items:center;padding:3px 9px;line-height:1.05;background:linear-gradient(#2b3a63,#22304f);border-color:#1b2540;color:#fff}
+.chip.lvl small{font-size:7.5px;letter-spacing:.12em;opacity:.75}
+.chip.lvl b{font-size:12px;letter-spacing:.04em}
+.chip.mots{background:linear-gradient(#fff8ea,#fdeccd);border-color:#e8d3a6}
+.kente{height:5px;opacity:.95}
+
+.card{border-radius:22px;border:1px solid #eddfc4;box-shadow:0 12px 28px rgba(84,52,22,.10),0 1px 0 #fff inset}
+.btn{border-radius:17px}
+.btn.primary{background:linear-gradient(180deg,#e0673c,#c9512a);box-shadow:0 6px 0 #9a3a1c,0 12px 22px rgba(160,60,25,.22)}
+.btn.primary:active{box-shadow:0 2px 0 #9a3a1c;transform:translateY(4px)}
+.btn.ghost{background:#fff;border:1.5px solid #e6d5b5;box-shadow:0 3px 10px rgba(84,52,22,.07)}
+
+/* session banner */
+.scene-line{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:22px;margin:2px 2px 14px;
+  background:linear-gradient(135deg,#fff3dd,#ffe6c6 55%,#ffdcc0);border:1px solid #f0d9b2;box-shadow:0 10px 22px rgba(120,70,30,.12)}
+.scene-line .placeart{width:74px;height:74px}
+.scene-line b{font-family:ui-serif,Georgia,serif;font-size:19px;letter-spacing:.01em}
+.scene-line span{font-size:12.5px;color:#7a6244;line-height:1.35;display:block;margin-top:2px}
+
+.pbar i{height:6px}
+.pbar i.on{background:linear-gradient(90deg,#f0b23c,#d1542f)}
+.qmeta{font-size:11px;letter-spacing:.12em}
+.prompt{font-family:ui-serif,Georgia,serif;font-size:24px;line-height:1.34}
+.opt{border-radius:16px;border:1.5px solid #e9dcc3;box-shadow:0 2px 0 #f1e6d2;background:#fff}
+.opt:active{transform:translateY(1px)}
+.opt.sel{border-color:var(--terra);background:#fff2ea;box-shadow:0 2px 0 #f3d3c3}
+#ans{border-radius:16px;border:1.5px solid #e9dcc3;background:#fff;box-shadow:inset 0 2px 5px rgba(120,90,50,.06)}
+.fb{border-radius:20px;border-left:5px solid var(--green);box-shadow:0 10px 22px rgba(84,52,22,.09)}
+.fb.ok{background:linear-gradient(#f2faee,#e9f5e3);border-color:#dbeed3;border-left-color:#4f7a4b}
+.fb.no{background:linear-gradient(#fff3ec,#ffe9df);border-color:#f6d8c8;border-left-color:#d1542f}
+.fb .ans{font-family:ui-serif,Georgia,serif;font-size:18px}
+.hintbox{background:linear-gradient(#fdf6e5,#f8edd7);border:1px solid #eedfbe;border-radius:16px}
+
+/* map polish */
+#stage{background:#cfe0a8}
+#stage:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:7;
+  background:radial-gradient(120% 80% at 50% 45%,rgba(255,255,255,0) 45%,rgba(60,40,20,.18) 100%)}
+#planBtn{border-radius:16px;padding:10px 13px;box-shadow:0 6px 16px rgba(70,44,20,.22)}
+#action{border-radius:22px;box-shadow:0 14px 30px rgba(60,40,20,.26)}
+#joy{box-shadow:inset 0 0 0 6px rgba(255,255,255,.18),0 6px 16px rgba(60,40,20,.14)}
+.plot2 .lbl{font-size:12.5px;box-shadow:0 3px 8px rgba(80,50,20,.16);border-color:rgba(150,115,70,.3)}
+
+/* floating mots */
+.flymots{position:fixed;z-index:60;transform:translate(-50%,0);font-weight:800;font-size:15px;color:#3f6b3c;
+  text-shadow:0 1px 0 #fff;pointer-events:none;animation:fly 1.05s ease-out forwards}
+@keyframes fly{0%{opacity:0;transform:translate(-50%,6px) scale(.8)}25%{opacity:1;transform:translate(-50%,-2px) scale(1.1)}
+  100%{opacity:0;transform:translate(-50%,-26px) scale(1)}}
+
+/* answers screen */
+.linkish.back{color:#8a7250;text-decoration:none;font-size:14px;margin:2px 4px 4px}
+#s-answers .wrap{padding-top:8px}
+.ansrow{display:flex;gap:11px;background:#fff;border:1px solid #eddfc4;border-left:4px solid #4f7a4b;border-radius:16px;
+  padding:11px 12px;margin-bottom:9px;box-shadow:0 6px 14px rgba(84,52,22,.07)}
+.ansrow.no{border-left-color:#d1542f}
+.ansrow .n{width:22px;height:22px;border-radius:50%;background:#f4e8cf;color:#7a6244;font-size:12px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.ansrow .b{flex:1;min-width:0}
+.ansrow .s{font-family:ui-serif,Georgia,serif;font-size:16px;line-height:1.3}
+.ansrow .g{font-size:12.5px;color:#6b5847;margin-top:3px}
+.ansrow.no .g{color:#a3482a}
+.ansrow .r{font-size:12px;color:#7a6244;margin-top:5px;padding-top:5px;border-top:1px dashed #ecdfc4}
+.sharebar{margin:6px 0 18px}
+
 </style>
 </head>
 <body>
@@ -264,8 +334,9 @@ a{color:var(--terra)}
   <div class="top">
     <div class="brand">BÂTIR<span>.</span></div>
     <div class="stats">
+      <div class="chip lvl"><small>NIVEAU</small><b id="lvlN">A1</b></div>
       <div class="chip"><svg width="13" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-2 5-2 8a2 2 0 004 0c0-1 0-2-.5-3 3 2 5 5 5 8a6.5 6.5 0 11-13 0c0-4 2-6 3.5-8.5C10 5 11 3.5 12 2z" fill="#c25b35"/></svg><b id="streakN">0</b></div>
-      <div class="chip"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" transform="rotate(45 12 12)" fill="#2f3e6b"/></svg><b id="motsN">0</b></div>
+      <div class="chip mots"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" transform="rotate(45 12 12)" fill="#2f3e6b"/></svg><b id="motsN">0</b></div>
     </div>
   </div>
   <div class="kente"></div>
@@ -313,8 +384,23 @@ a{color:var(--terra)}
           <p class="sub" id="rLine" style="margin:14px 4px 0"></p>
         </div>
         <div id="rNext"></div>
-        <button class="btn primary" id="rBack" style="width:100%">Retour à la ville</button>
+        <button class="btn primary" id="rAnswers" style="width:100%;margin-bottom:9px">Voir mes réponses · copier ou envoyer</button>
+        <button class="btn ghost" id="rBack" style="width:100%">Retour à la ville</button>
         <button class="btn ghost" id="rAgain" style="width:100%;margin-top:9px">Encore cinq phrases</button>
+      </div>
+    </section>
+
+    <!-- ANSWERS -->
+    <section id="s-answers" class="screen">
+      <div class="wrap">
+        <button class="linkish back" id="ansBack">‹ Retour</button>
+        <h2 class="h2t" id="ansTitle">Tes réponses</h2>
+        <p class="sub" id="ansSub"></p>
+        <div id="ansList"></div>
+        <div class="sharebar">
+          <button class="btn primary" id="ansShare" style="width:100%">Envoyer à Stephen sur WhatsApp</button>
+          <button class="btn ghost" id="ansCopy" style="width:100%;margin-top:8px">Copier le texte</button>
+        </div>
       </div>
     </section>
 
@@ -355,6 +441,8 @@ a{color:var(--terra)}
           <button class="linkish" id="testVoice">Tester la voix</button>
           <div class="kv" style="margin-top:6px"><span>Le lien du jeu</span><b id="pUrl" style="font-size:12px"></b></div>
           <button class="linkish" id="copyLink">Copier le lien</button>
+          <div class="kv" style="margin-top:6px"><span>Mes dernières réponses</span><b id="pAnsCount" style="font-size:12px">—</b></div>
+          <button class="linkish" id="openAnswers">Voir · copier · envoyer</button>
           <br><button class="linkish" id="reset" style="color:#a04b32">Recommencer à zéro</button>
         </div>
       </div>
@@ -1121,11 +1209,12 @@ const ITEMS=[
 
 /* ================= state ================= */
 const KEY='batir.v1';
-const DEFAULT={name:'',mots:12,correct:0,earned:0,built:['maison'],streak:0,last:null,seen:{},voice:true,sessions:0};
+const DEFAULT={name:'',mots:12,correct:0,earned:0,built:['maison'],streak:0,last:null,seen:{},voice:true,sessions:0,log:[]};
 let S=Object.assign({},DEFAULT);
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
 if(!Array.isArray(S.built)||!S.built.length)S.built=['maison'];
 if(!S.seen||typeof S.seen!=='object')S.seen={};
+if(!Array.isArray(S.log))S.log=[];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function level(){return S.correct<80?1:(S.correct<200?2:3);}
 const LEVEL_NAME={1:'A1',2:'A2',3:'B1'};
@@ -1267,7 +1356,7 @@ function go(id){
  window.scrollTo({top:0,behavior:'instant'});
 }
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2300);}
-function header(){$('#streakN').textContent=S.streak;$('#motsN').textContent=S.mots;}
+function header(){$('#streakN').textContent=S.streak;$('#motsN').textContent=S.mots;var l=$('#lvlN');if(l)l.textContent=LEVEL_NAME[level()];}
 function openSheet(html){$('#sheetInner').innerHTML=html;$('#sheet').classList.add('on');}
 function closeSheet(){$('#sheet').classList.remove('on');}
 
@@ -1278,6 +1367,7 @@ function groundSVG(){
  s+='<rect width="'+W+'" height="'+H+'" fill="url(#grass)"/>';
  s+='<rect x="300" y="40" width="120" height="'+(H-80)+'" fill="url(#rd)"/>';
  s+='<path d="M360 60 V'+(H-60)+'" stroke="#d8c39a" stroke-width="3" stroke-dasharray="14 18" fill="none"/>';
+ s+='<rect x="294" y="40" width="7" height="'+(H-80)+'" fill="#ddcaa5"/><rect x="419" y="40" width="7" height="'+(H-80)+'" fill="#ddcaa5"/>';
  LAYOUT.forEach(function(p){
   s+='<rect x="'+(p.x-120)+'" y="'+(p.y-8)+'" width="240" height="66" rx="16" fill="#efe3c7"/>';
   if(p.x<360)s+='<rect x="'+(p.x+120)+'" y="'+(p.y+16)+'" width="'+(300-(p.x+120))+'" height="26" fill="#efe3c7"/>';
@@ -1321,10 +1411,16 @@ function groundSVG(){
   s+='<circle cx="'+f[0]+'" cy="'+f[1]+'" r="4" fill="#e3a33c"/><circle cx="'+(f[0]+9)+'" cy="'+(f[1]+3)+'" r="3.4" fill="#c25b35"/>'+
      '<circle cx="'+(f[0]-8)+'" cy="'+(f[1]+2)+'" r="3" fill="#fffaf0"/>';
  });
+ // soft ground shadow under each building
+ LAYOUT.forEach(function(p){
+  s+='<ellipse cx="'+p.x+'" cy="'+(p.y+2)+'" rx="90" ry="19" fill="rgba(70,90,40,.15)"/>';
+ });
  // hedge around the town
  s+='<g fill="#5f8a4d"><rect x="0" y="0" width="720" height="26" rx="0"/><rect x="0" y="0" width="26" height="1800"/>'+
     '<rect x="694" y="0" width="26" height="1800"/><rect x="0" y="1774" width="720" height="26"/></g>'+
     '<g fill="#6f9a5b"><circle cx="12" cy="12" r="14"/><circle cx="708" cy="12" r="14"/><circle cx="12" cy="1788" r="14"/><circle cx="708" cy="1788" r="14"/></g>';
+ s+='<defs><radialGradient id="sun" cx="22%" cy="6%" r="80%"><stop offset="0" stop-color="rgba(255,244,214,.55)"/><stop offset="55%" stop-color="rgba(255,244,214,0)"/></radialGradient></defs>'+
+    '<rect width="'+W+'" height="'+H+'" fill="url(#sun)"/>';
  return s;
 }
 function playerSVG(){
@@ -1514,7 +1610,7 @@ function build(b){
 })();
 
 /* ================= sessions ================= */
-let sess=null;
+let sess=null,ansFrom='s-result';
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function pick(place,n){
  const lv=level();
@@ -1537,7 +1633,7 @@ function placeName(id){
 function startSession(place){
  const items=pick(place,5);
  if(!items.length){toast('Rien à pratiquer ici pour le moment.');return;}
- sess={place:place,items:items,i:0,correct:0,gained:0};
+ sess={place:place,items:items,i:0,correct:0,gained:0,log:[]};
  go('s-play');renderQ();
 }
 function renderQ(){
@@ -1592,7 +1688,9 @@ function answer(it,ok,given){
  const gain=ok?((S.seen[it.id]?3:6)+perk()):0;
  if(ok){S.mots+=gain;S.earned+=gain;S.correct+=1;sess.correct+=1;sess.gained+=gain;}
  if(!S.seen[it.id])S.seen[it.id]=1;
+ if(sess&&sess.log)sess.log.push({say:it.say,q:it.q,given:given,ok:ok,ruleFr:it.ruleFr});
  save();header();
+ if(ok)flyMots(gain);
  const correctTxt=it.type==='choice'?it.a:it.answers[0];
  $('#qcard').querySelectorAll('.opt').forEach(function(o){
   o.disabled=true;
@@ -1619,12 +1717,84 @@ function answer(it,ok,given){
  };
  $('#next').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+function flyMots(n){
+ const chip=document.querySelector('.chip.mots');if(!chip)return;
+ const r=chip.getBoundingClientRect();
+ const s=document.createElement('span');
+ s.className='flymots';s.textContent='+'+n;
+ s.style.left=(r.left+r.width/2)+'px';s.style.top=(r.top+r.height)+'px';
+ document.body.appendChild(s);setTimeout(function(){s.remove();},1100);
+}
+function frDate(iso){
+ const d=new Date(iso);
+ try{return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});}catch(e){return '';}
+}
+function sessionText(rec){
+ const L=[];
+ L.push('Bâtir — mes réponses');
+ L.push((S.name?S.name+' · ':'')+frDate(rec.d)+' · '+rec.placeName);
+ L.push(rec.ok+' / '+rec.total+' justes · +'+rec.gain+' mots');
+ L.push('');
+ rec.items.forEach(function(it,k){
+  L.push((k+1)+'. '+(it.ok?'✓':'✗')+' '+it.say);
+  L.push('   ma réponse : '+(it.given||'—'));
+  if(!it.ok)L.push('   règle : '+it.ruleFr);
+ });
+ return L.join('\n');
+}
+function answersRecord(i){
+ if(!S.log.length)return null;
+ return S.log[typeof i==='number'?i:0];
+}
+function renderAnswers(i){
+ const rec=answersRecord(i);
+ const list=$('#ansList');
+ if(!rec){
+  $('#ansTitle').textContent='Tes réponses';
+  $('#ansSub').textContent='Rien encore. Fais cinq phrases dans un lieu, elles s’afficheront ici.';
+  list.innerHTML='';
+  $('#ansShare').style.display='none';$('#ansCopy').style.display='none';
+  return;
+ }
+ $('#ansShare').style.display='';$('#ansCopy').style.display='';
+ $('#ansTitle').textContent='Tes réponses';
+ $('#ansSub').textContent=frDate(rec.d)+' · '+rec.placeName+' · '+rec.ok+' / '+rec.total+' justes';
+ list.innerHTML=rec.items.map(function(it,k){
+  return '<div class="ansrow '+(it.ok?'ok':'no')+'">'+
+   '<div class="n">'+(k+1)+'</div>'+
+   '<div class="b"><div class="s">'+it.say+'</div>'+
+   '<div class="g">'+(it.ok?'✓ exact':'✗ ta réponse : <b>'+(it.given||'—')+'</b>')+'</div>'+
+   (it.ok?'':'<div class="r">'+it.ruleFr+'</div>')+'</div></div>';
+ }).join('');
+}
+function shareAnswers(){
+ const rec=answersRecord(0);if(!rec)return;
+ const text=sessionText(rec);
+ if(navigator.share){
+  navigator.share({text:text}).catch(function(){});
+  return;
+ }
+ window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+async function copyAnswers(){
+ const rec=answersRecord(0);if(!rec)return;
+ const text=sessionText(rec);
+ try{await navigator.clipboard.writeText(text);toast('Texte copié');}
+ catch(e){prompt('Copie ce texte :',text);}
+}
 function endSession(){
  const firstToday=S.last!==today();
  let bonus=4;if(firstToday)bonus+=10;
  S.mots+=bonus;S.earned+=bonus;sess.gained+=bonus;
  if(firstToday){S.streak=(S.last===yesterday()?S.streak+1:1);S.last=today();}
- S.sessions+=1;save();header();
+ S.sessions+=1;
+ if(sess&&sess.log&&sess.log.length){
+  const rec={d:new Date().toISOString(),place:sess.place,placeName:placeName(sess.place),
+   ok:sess.correct,total:sess.items.length,gain:sess.gained,items:sess.log};
+  S.log.unshift(rec);
+  if(S.log.length>12)S.log=S.log.slice(0,12);
+ }
+ save();header();
  $('#rBig').textContent='+'+sess.gained;
  $('#rCorrect').textContent=sess.correct;
  $('#rTotal').textContent=sess.items.length;
@@ -1664,6 +1834,8 @@ function renderProgress(){
  $('#pNameVal').textContent=S.name||'—';
  $('#pVoice').textContent=S.voice?'activée':'désactivée';
  $('#pUrl').textContent=(location.host+location.pathname).replace(/\/$/,'');
+ const pc=$('#pAnsCount');
+ if(pc)pc.textContent=S.log.length?(S.log.length+' session'+(S.log.length>1?'s':'')):'—';
  voiceStatus();
 }
 
@@ -1703,6 +1875,11 @@ function openPlan(){
 /* ================= wire ================= */
 $('#planBtn').onclick=openPlan;
 $('#rBack').onclick=function(){go('s-town');resize();};
+$('#rAnswers').onclick=function(){renderAnswers(0);ansFrom='s-result';go('s-answers');};
+$('#ansBack').onclick=function(){go(ansFrom||'s-result');if(ansFrom==='s-town')resize();};
+$('#ansShare').onclick=shareAnswers;
+$('#ansCopy').onclick=copyAnswers;
+$('#openAnswers').onclick=function(){renderAnswers(0);ansFrom='s-progress';go('s-answers');};
 $('#rAgain').onclick=function(){startSession(sess?sess.place:'mix');};
 document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){go(t.dataset.go);if(t.dataset.go==='s-town')setTimeout(resize,30);};});
 $('#editName').onclick=function(){
@@ -1732,6 +1909,7 @@ function firstRun(){
  openSheet('<h3 class="serif">Bienvenue dans ta ville</h3>'+
   '<p>Tu marches dans la ville. Chaque lieu te pose cinq phrases : le marché, la boulangerie, le café, l’école, l’ambassade. Chaque bonne réponse rapporte des mots, et les mots construisent les bâtiments.</p>'+
   '<p style="margin-top:-6px">Walk the town. Five sentences per place. Words build the buildings.</p>'+
+  '<p style="margin-top:-4px">À la fin, tu peux voir tes réponses, les copier et me les envoyer sur WhatsApp en un bouton.</p>'+
   '<div class="field"><label>Ton prénom (facultatif)</label><input type="text" id="introName" autocomplete="off" placeholder="Ton prénom"></div>'+
   '<button class="btn primary" id="startNow" style="width:100%;margin-top:14px">Commencer</button>'+
   '<p style="font-size:12.5px;margin:10px 0 0;text-align:center">Glisse le pouce en bas à gauche pour marcher.</p>');
