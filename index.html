@@ -1222,7 +1222,7 @@ function failVoice(kind,text,force){
  if(kind==='silent'&&A.tried<1&&text){A.tried++;setTimeout(function(){retrySpeak(text);},170);return;}
  A.fails=(A.fails||0)+1;
  voiceStatus();
- if(force||A.fails>=2)showVNote(A.voices&&A.voices.length?'silent':'no-voices');
+ if(force||A.fails>=2)showVNote(reasonFor());
 }
 function retrySpeak(text){
  try{
@@ -1231,9 +1231,14 @@ function retrySpeak(text){
   u.lang='fr-FR';u.rate=.9;u.volume=1;
   const v=frVoice();if(v){u.voice=v;u.lang=v.lang||'fr-FR';}
   u.onstart=function(){A.spoken=true;A.ok=true;A.fails=0;hideVNote();voiceStatus();};
-  u.onerror=function(){A.ok=false;A.fails=(A.fails||0)+1;voiceStatus();if(A.fails>=2)showVNote(A.voices&&A.voices.length?'silent':'no-voices');};
+  u.onerror=function(){A.ok=false;A.fails=(A.fails||0)+1;voiceStatus();if(A.fails>=2)showVNote(reasonFor());};
   speechSynthesis.speak(u);
  }catch(e){}
+}
+function reasonFor(){
+ const v=frVoice();
+ if(A.voices&&A.voices.length&&!v)return 'no-french';
+ return 'silent';
 }
 function voiceStatus(){
  const el=document.getElementById('vStatus');
