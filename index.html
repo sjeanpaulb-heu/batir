@@ -1,7 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta http-equiv="Content-Language" content="fr">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#221a14">
@@ -1796,10 +1798,10 @@ function renderQ(){
   : 'Écris seulement le mot qui manque (un mot), puis Vérifier · type just the missing word, then Check';
  $('#qcard').innerHTML=
   '<div class="qmeta"><span>'+placeName(sess.place)+'</span><span>'+(sess.i+1)+' / '+sess.items.length+'</span></div>'+
-  '<div class="askbar"><b>Il manque un mot</b><span class="en">one word is missing</span></div>'+
+  '<div class="askbar"><b>Il manque un mot</b><span class="en" lang="en">one word is missing</span></div>'+
   '<p class="prompt">'+it.q.replace('___','<span class="gap">?</span>')+'</p>'+
-  '<div class="mean"><span class="lab">Sens · meaning</span>'+it.en+'</div>'+
-  '<div class="hintline"><span class="lab">Indice · hint</span>'+it.hint+'</div>'+
+  '<div class="mean"><span class="lab">Sens · meaning</span><span lang="en">'+it.en+'</span></div>'+
+  '<div class="hintline"><span class="lab">Indice · hint</span><span lang="en">'+it.hint+'</span></div>'+
   '<p class="gl">'+instr+'</p>'+body+
   '<div class="row" style="margin-top:12px">'+
    '<button class="spk" id="listen" style="flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 010 8" stroke-linecap="round"/></svg> Écouter</button>'+
@@ -1850,8 +1852,8 @@ function answer(it,ok,given){
   '<div class="fb '+(ok?'ok':'no')+'">'+
    '<div class="head">'+(ok?'✓ Exact':'✗ Pas tout à fait')+(ok?'<span style="margin-left:auto;color:var(--green);font-size:13px">+'+gain+' mots</span>':'')+'</div>'+
    '<div class="ans">'+it.say+'</div>'+
-   '<div class="en">'+it.en+(ok?'':' · la réponse : <b>'+correctTxt+'</b>')+'</div>'+
-   '<div class="rule"><div class="lab">La règle · the rule</div><div class="fr">'+it.ruleFr+'</div><div class="ren">'+it.ruleEn+'</div></div>'+
+   '<div class="en"><span lang="en">'+it.en+'</span>'+(ok?'':' · la réponse : <b>'+correctTxt+'</b>')+'</div>'+
+   '<div class="rule"><div class="lab">La règle · the rule</div><div class="fr">'+it.ruleFr+'</div><div class="ren" lang="en">'+it.ruleEn+'</div></div>'+
    '<button class="spk" id="listen2" style="margin-top:10px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 010 8" stroke-linecap="round"/></svg> Réécouter</button>'+
   '</div>'+
   '<div class="row" style="margin-top:10px"><button class="btn primary" id="next" style="width:100%">'+(sess.i+1<sess.items.length?'Suivant':'Voir le résultat')+'</button></div>';
@@ -2055,16 +2057,16 @@ $('#sheet').onclick=function(e){if(e.target.id==='sheet')closeSheet();};
 /* ================= how to play ================= */
 function showHowTo(){
  openSheet('<h3 class="serif">Comment jouer · how to play</h3>'+
-  '<div class="howstep"><b class="n">1</b><div>Walk to a place in the town: drag the round pad at the bottom left, then tap <b>Entrer</b>. Or tap <b>Plan</b> to jump straight there.</div></div>'+
-  '<div class="howstep"><b class="n">2</b><div>Each place gives you <b>5 sentences</b>. In every sentence <b>one word is missing</b>. It shows as a dotted slot with a <b>?</b>.</div></div>'+
-  '<div class="howstep"><b class="n">3</b><div>Either <b>tap</b> the right word, or <b>type</b> it in the box, then tap <b>Vérifier</b> (check).</div></div>'+
-  '<div class="howex"><span class="lab">Exemple</span>'+
+  '<div class="howstep" lang="en"><b class="n">1</b><div>Walk to a place in the town: drag the round pad at the bottom left, then tap <b>Entrer</b>. Or tap <b>Plan</b> to jump straight there.</div></div>'+
+  '<div class="howstep" lang="en"><b class="n">2</b><div>Each place gives you <b>5 sentences</b>. In every sentence <b>one word is missing</b>. It shows as a dotted slot with a <b>?</b>.</div></div>'+
+  '<div class="howstep" lang="en"><b class="n">3</b><div>Either <b>tap</b> the right word, or <b>type</b> it in the box, then tap <b>Vérifier</b> (check).</div></div>'+
+  '<div class="howex" lang="en"><span class="lab">Exemple</span>'+
    '<div class="q">Je voudrais <span class="gap">?</span> beurre, s\u2019il vous plaît.</div>'+
    '<div>Meaning: <i>I would like some butter, please.</i></div>'+
    '<div style="margin-top:6px">The missing word is <b>du</b>. So: <b>Je voudrais du beurre</b>.</div>'+
    '<div style="margin-top:6px">You tap <b>du</b>, then <b>Vérifier</b>. ✓</div></div>'+
-  '<div class="howstep"><b class="n">4</b><div>Every correct answer earns <b>mots</b> (words). Words build the buildings of the town.</div></div>'+
-  '<div class="howstep"><b class="n">5</b><div>Under each sentence you always see the <b>English meaning</b> and a <b>hint in English</b>. Tap <b>Écouter</b> to hear the sentence.</div></div>'+
+  '<div class="howstep" lang="en"><b class="n">4</b><div>Every correct answer earns <b>mots</b> (words). Words build the buildings of the town.</div></div>'+
+  '<div class="howstep" lang="en"><b class="n">5</b><div>Under each sentence you always see the <b>English meaning</b> and a <b>hint in English</b>. Tap <b>Écouter</b> to hear the sentence.</div></div>'+
   '<button class="btn primary" id="howOk" style="width:100%;margin-top:14px">Compris · got it</button>');
  $('#howOk').onclick=function(){
   S.howto=1;save();closeSheet();
