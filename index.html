@@ -8,6 +8,8 @@
 <title>Bâtir — une vie en français</title>
 <meta name="description" content="Une ville où l’on marche, et où chaque phrase en français construit un bâtiment. Cinq phrases par lieu, trois minutes.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c25b35'/><path d='M20 62 L50 30 L80 62 Z' fill='%23f3e4c8'/><rect x='34' y='60' width='32' height='26' fill='%23f3e4c8'/></svg>">
+<link rel="preload" as="image" href="town.webp">
+<link rel="preload" as="image" href="player.webp">
 <style>
 
 :root{
@@ -411,6 +413,32 @@ body{background:#182b30;background-image:radial-gradient(120% 70% at 50% 0%,#274
 #vnote{background:#fdf5e2;border:1px solid rgba(217,164,65,.7);border-radius:14px}
 #vnote .p1{background:#1f3a35;color:#f7efd9}
 #vnote .p2{background:#efe3c6;color:var(--ink)}
+
+/* ================= painted town (Mission 360 style art) ================= */
+#stage{background:#182b30}
+#world{background-color:#c9c1a6;background-position:center top}
+#stage:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(130% 90% at 50% 45%,rgba(24,43,48,0) 55%,rgba(24,43,48,.34) 100%)}
+#player{width:31px;height:100px;z-index:7}
+#player img{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 2px rgba(20,20,10,.45))}
+#player.walk img{animation:step .34s infinite alternate ease-in-out}
+#plots2{position:absolute;inset:0;z-index:6;pointer-events:none}
+.spot{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;padding:0;
+  cursor:pointer;pointer-events:auto;z-index:6;-webkit-tap-highlight-color:transparent}
+.spot .pin{display:inline-flex;align-items:center;gap:6px;background:rgba(251,244,228,.94);
+  border:1px solid rgba(217,164,65,.85);border-radius:9px;padding:5px 9px;
+  box-shadow:0 3px 8px rgba(20,30,32,.4);white-space:nowrap;backdrop-filter:blur(2px)}
+.spot .pin b{font-family:Georgia,"Times New Roman",serif;font-size:13.5px;color:#27251f;font-weight:600;letter-spacing:.01em}
+.spot .pin i{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.02em}
+.spot .pin i.ok{color:#2f5a3c}
+.spot .pin i.cost{color:#8a6a3a;background:rgba(217,164,65,.18);border-radius:6px;padding:1px 5px}
+.spot.unbuilt .pin{border-style:dashed;background:rgba(246,234,209,.9)}
+.spot.can .pin{border-color:#3f6b4d;background:#f2f7ec;box-shadow:0 3px 10px rgba(47,90,60,.45)}
+.spot .glow{position:absolute;left:50%;top:-46px;transform:translateX(-50%);width:170px;height:120px;
+  border-radius:50%;pointer-events:none;opacity:0;transition:opacity .5s ease;
+  background:radial-gradient(circle,rgba(242,208,146,.6),rgba(242,208,146,0) 70%)}
+.spot.built .glow{opacity:1}
+.spot.built .pin{border-color:rgba(47,90,60,.55)}
 
 </style>
 </head>
@@ -1328,17 +1356,30 @@ const INTRO={
 function placeOf(b){return BPLACE[b.id]||b.id;}
 
 /* ================= layout ================= */
-const W=720,H=1800;
-const ROWS=[1600,1330,1060,790,520,250];
-const LAYOUT=[
- {id:'maison',x:165,r:0},{id:'jardin',x:555,r:0},
- {id:'boulangerie',x:165,r:1},{id:'marche',x:555,r:1},
- {id:'cafe',x:165,r:2},{id:'ecole',x:555,r:2},
- {id:'atelier',x:165,r:3},{id:'bibliotheque',x:555,r:3},
- {id:'clinique',x:165,r:4},{id:'stade',x:555,r:4},
- {id:'mairie',x:165,r:5},{id:'ambassade',x:555,r:5}];
-LAYOUT.forEach(p=>{p.y=ROWS[p.r];p.door={x:p.x,y:p.y+14};});
-const START={x:360,y:1690};
+const W=720,H=2014;
+/* px,py = sign position (fractions of the painting) · dx,dy = where you stand to enter */
+const SPOTS=[
+ {id:'bibliotheque',side:'L',px:.270,py:.150,dx:.330,dy:.163},
+ {id:'atelier',     side:'L',px:.270,py:.230,dx:.330,dy:.243},
+ {id:'ecole',       side:'L',px:.280,py:.360,dx:.340,dy:.373},
+ {id:'boulangerie', side:'L',px:.260,py:.550,dx:.320,dy:.563},
+ {id:'jardin',      side:'L',px:.280,py:.680,dx:.340,dy:.693},
+ {id:'maison',      side:'L',px:.260,py:.880,dx:.320,dy:.893},
+ {id:'stade',       side:'C',px:.600,py:.112,dx:.545,dy:.168},
+ {id:'ambassade',   side:'R',px:.680,py:.150,dx:.620,dy:.163},
+ {id:'mairie',      side:'R',px:.660,py:.380,dx:.600,dy:.393},
+ {id:'clinique',    side:'R',px:.700,py:.540,dx:.640,dy:.553},
+ {id:'marche',      side:'R',px:.680,py:.690,dx:.620,dy:.703},
+ {id:'cafe',        side:'R',px:.680,py:.900,dx:.620,dy:.913}];
+const LAYOUT=SPOTS.map(function(s){
+ const px=Math.round(s.px*W),py=Math.round(s.py*H);
+ return {id:s.id,side:s.side,fx:s.px,fy:s.py,x:px,y:py,pin:{x:px,y:py},
+  door:{x:Math.round(s.dx*W),y:Math.round(s.dy*H)},
+  y0:s.side==='C'?0:py-200,y1:s.side==='C'?Math.round(.170*H):py+34,
+  edge:s.side==='L'?px+40:(s.side==='R'?px-40:Math.round(.345*W)),
+  edge2:Math.round(.640*W)};
+});
+const START={x:Math.round(W*.46),y:Math.round(H*.955)};
 
 /* ================= audio ================= */
 const A={voices:[],spoken:false,ok:null,warned:false,tried:0,ac:null};
@@ -1523,35 +1564,24 @@ function playerSVG(){
  '<path d="M20 24 q3 2 6 0" stroke="#5b3a24" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>';
 }
 function renderTown(){
- const g=$('#ground');g.setAttribute('viewBox','0 0 '+W+' '+H);g.setAttribute('width',W);g.setAttribute('height',H);
- g.innerHTML=groundSVG();
- $('#world').style.width=W+'px';$('#world').style.height=H+'px';
- $('#player').innerHTML=playerSVG();
+ const w=$('#world');
+ w.style.width=W+'px';w.style.height=H+'px';
+ w.style.backgroundImage='url(town.webp)';
+ w.style.backgroundSize='100% 100%';
+ w.style.backgroundRepeat='no-repeat';
+ const g=$('#ground');if(g)g.style.display='none';
+ $('#player').innerHTML='<img src="player.webp" alt="">';
  const el=$('#plots2');
  el.innerHTML=LAYOUT.map(function(p){
   const b=BUILDINGS.find(function(x){return x.id===p.id;});
   const built=S.built.indexOf(p.id)>=0;
   const can=!built&&S.mots>=b.cost;
-  return '<div class="plot2 '+(built?'built':(can?'can unbuilt':'unbuilt'))+'" data-id="'+p.id+'" style="left:'+(p.x-120)+'px;top:'+(p.y-236)+'px">'+
-   '<div class="art2">'+art(p.id)+'</div>'+
-   (built?'':'<div class="frame"></div><div class="cost2">'+(can?'+':'')+b.cost+' mots</div>')+
-   (built?'<div class="tick">✓</div>':'')+
-   '<div class="lbl">'+b.fr+'</div></div>';
+  return '<button class="spot '+(built?'built':(can?'can':'unbuilt'))+' side'+p.side+'" data-id="'+p.id+'" '+
+   'style="left:'+p.pin.x+'px;top:'+p.pin.y+'px" aria-label="'+b.fr+'">'+
+   '<span class="glow"></span>'+
+   '<span class="pin"><b>'+b.fr+'</b>'+(built?'<i class="ok">✓</i>':'<i class="cost">·</i>')+'</span>'+
+   '</button>';
  }).join('');
- const v=document.createElement('div');
- v.id='vills';
- v.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:3';
- v.innerHTML=[
-  {x:330,y:1400,s:'#5b3a24',c:'#2f3e6b',d:'0s'},
-  {x:392,y:1150,s:'#c98d63',c:'#4f7a4b',d:'3s'},
-  {x:340,y:900,s:'#8a5a3b',c:'#e3a33c',d:'6s'},
-  {x:400,y:640,s:'#f0c9a4',c:'#8f3d22',d:'9s'},
-  {x:352,y:380,s:'#3f2a1c',c:'#2f3e6b',d:'12s'}
- ].map(function(o){
-  return '<span class="vill" style="left:'+o.x+'px;top:'+o.y+'px;animation-delay:'+o.d+'">'+villagerSVG({skin:o.s,hair:'#241a13',cloth:o.c})+'</span>';
- }).join('');
- const old=document.getElementById('vills');if(old)old.remove();
- $('#world').appendChild(v);
 }
 function refreshTown(){const el=$('#plots2');if(el)renderTown();}
 
@@ -1559,9 +1589,13 @@ function refreshTown(){const el=$('#plots2');if(el)renderTown();}
 let pos={x:START.x,y:START.y},target=null,cam={x:0,y:0},scale=1,stageW=390,stageH=700;
 let keys={},joy={on:false,x:0,y:0,id:null},walking=false,lastT=0,near=null;
 function blocked(x,y){
- if(x<34||x>W-34||y<90||y>H-16)return true;
+ if(x<42||x>W-42||y<120||y>H-46)return true;
  for(let i=0;i<LAYOUT.length;i++){const p=LAYOUT[i];
-  if(x>p.x-96&&x<p.x+96&&y>p.y-214&&y<p.y+6)return true;}
+  if(y>p.y0&&y<p.y1){
+   if(p.side==='L'&&x<p.edge)return true;
+   if(p.side==='R'&&x>p.edge)return true;
+   if(p.side==='C'&&x>p.edge&&x<p.edge2)return true;
+  }}
  return false;
 }
 function moveTo(nx,ny){
@@ -1571,7 +1605,7 @@ function moveTo(nx,ny){
 function resize(){
  const st=$('#stage');if(!st)return;
  stageW=st.clientWidth;stageH=st.clientHeight;
- scale=Math.max(.72,Math.min(1.12,stageW/400));
+ scale=Math.max(.5,Math.min(1.05,stageW/470));
  cam.x=clampCam(pos.x-stageW/scale/2,W-stageW/scale);
  cam.y=clampCam(pos.y-stageH/scale/2,H-stageH/scale);
  draw();
@@ -1582,7 +1616,7 @@ function draw(){
  if(!w)return;
  w.style.transform='translate3d('+(-cam.x*scale)+'px,'+(-cam.y*scale)+'px,0) scale('+scale+')';
  const p=$('#player');
- p.style.transform='translate3d('+(pos.x-23)+'px,'+(pos.y-71)+'px,0)';
+ p.style.transform='translate3d('+(pos.x-15)+'px,'+(pos.y-98)+'px,0)';
 }
 function loop(t){
  const dt=Math.min(.05,(t-lastT)/1000)||.016;lastT=t;
@@ -1670,10 +1704,11 @@ function build(b){
   if(e.target.closest('#joy,#action,#planBtn,#vnote'))return;
   const r=stage.getBoundingClientRect();
   const wx=(e.clientX-r.left)/scale+cam.x,wy=(e.clientY-r.top)/scale+cam.y;
-  let tx=wx,ty=wy;
+  let tx=wx,ty=wy,best=1e9;
   for(let i=0;i<LAYOUT.length;i++){const p=LAYOUT[i];
-   if(wx>p.x-120&&wx<p.x+120&&wy>p.y-240&&wy<p.y+34){tx=p.door.x;ty=p.door.y+18;break;}}
-  target={x:Math.max(40,Math.min(W-40,tx)),y:Math.max(100,Math.min(H-24,ty))};
+   const d=Math.hypot(p.pin.x-wx,p.pin.y-wy);
+   if(d<150&&d<best){best=d;tx=p.door.x;ty=p.door.y;}}
+  target={x:Math.max(46,Math.min(W-46,tx)),y:Math.max(130,Math.min(H-46,ty))};
   const h=$('#hintWalk');if(h)h.classList.add('gone');
  });
  document.addEventListener('keydown',function(e){
