@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#221a14">
 <title>Bâtir — une vie en français</title>
-<meta name="description" content="Chaque jour, cinq phrases. Chaque phrase bâtit ta ville. Un jeu pour apprendre le français en vivant dedans.">
+<meta name="description" content="Une ville où l’on marche, et où chaque phrase en français construit un bâtiment. Cinq phrases par lieu, trois minutes.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23c25b35'/><path d='M20 62 L50 30 L80 62 Z' fill='%23f3e4c8'/><rect x='34' y='60' width='32' height='26' fill='%23f3e4c8'/></svg>">
 <style>
+
 :root{
   --ink:#241a13; --ink-soft:#6b5847; --cream:#fffaf0; --paper:#fffdf8; --sand:#f3e4c8;
   --terra:#c25b35; --terra-d:#8f3d22; --ochre:#e3a33c; --indigo:#2f3e6b;
@@ -163,6 +165,97 @@ a{color:var(--terra)}
 .art{font-size:52px;line-height:1.1}
 .field{margin:16px 0 0}
 .field label{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+
+/* ================= TOWN (walkable) ================= */
+#s-town{position:relative}
+#stage{position:relative;overflow:hidden;background:#cfe0a8;touch-action:none;
+  height:calc(100vh - 118px);height:calc(100dvh - 118px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  min-height:420px;border-bottom:1px solid #d9c9a6}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#world svg.ground{position:absolute;left:0;top:0;display:block}
+.plot2{position:absolute;width:240px;height:240px;border:0;padding:0;background:transparent;cursor:pointer}
+.plot2 .art2{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 6px rgba(70,44,20,.22))}
+.plot2 .art2 svg{width:100%;height:100%;display:block}
+.plot2.unbuilt .art2{opacity:.55;filter:grayscale(1) brightness(1.06) contrast(.9)}
+.plot2 .frame{position:absolute;left:34px;right:34px;top:70px;bottom:2px;border:3px dashed rgba(122,98,68,.34);border-radius:20px;background:rgba(255,255,255,.14)}
+.plot2 .lbl{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;
+  font-size:13px;font-weight:700;color:#4a3a26;background:rgba(255,252,244,.9);border:1px solid rgba(140,110,70,.28);
+  padding:3px 9px;border-radius:99px;box-shadow:0 2px 6px rgba(80,50,20,.14)}
+.plot2.unbuilt .lbl{color:#7a6244;background:rgba(255,252,244,.82)}
+.plot2 .cost2{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:12px;font-weight:700;color:#7a6244;background:rgba(255,252,244,.92);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.plot2.can .cost2{color:#3f6b3c;background:#eaf5e6}
+.plot2.can .frame{border-color:rgba(79,122,75,.5)}
+.plot2 .tick{position:absolute;right:16px;top:74px;width:20px;height:20px;border-radius:50%;background:#4f7a4b;color:#fff;
+  font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,.2)}
+
+#player{position:absolute;width:46px;height:74px;z-index:6;pointer-events:none;will-change:transform}
+#player svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 3px rgba(70,44,20,.3))}
+#player.walk svg{animation:step .34s infinite alternate ease-in-out}
+@keyframes step{from{transform:translateY(0) rotate(-1.4deg)}to{transform:translateY(-3px) rotate(1.4deg)}}
+.puff{position:absolute;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.55);z-index:4;pointer-events:none;animation:puff .7s ease-out forwards}
+@keyframes puff{from{opacity:.7;transform:scale(.6)}to{opacity:0;transform:scale(1.9) translateY(-6px)}}
+
+#joy{position:absolute;left:18px;bottom:calc(96px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;
+  background:rgba(255,252,244,.34);border:2px solid rgba(255,252,244,.6);z-index:8;touch-action:none;
+  display:flex;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+#joy .knob{width:52px;height:52px;border-radius:50%;background:rgba(255,252,244,.9);border:2px solid rgba(140,110,70,.35);
+  box-shadow:0 3px 8px rgba(60,40,20,.25);transition:transform .05s linear}
+#joy.hide{opacity:.55}
+
+#planBtn{position:absolute;right:12px;top:12px;z-index:9;background:rgba(255,252,244,.94);border:1px solid rgba(140,110,70,.3);
+  border-radius:14px;padding:9px 12px;font:inherit;font-size:12.5px;font-weight:700;color:#4a3a26;box-shadow:0 3px 10px rgba(70,44,20,.16);display:flex;gap:6px;align-items:center}
+#hintWalk{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:9;background:rgba(36,26,19,.8);color:#fff;
+  font-size:12.5px;padding:7px 13px;border-radius:99px;white-space:nowrap;transition:opacity .4s ease}
+#hintWalk.gone{opacity:0}
+
+#action{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9;
+  background:rgba(255,253,248,.97);border:1px solid #e6d2ae;border-radius:20px;padding:11px 12px;box-shadow:0 8px 22px rgba(60,40,20,.22);
+  display:flex;gap:10px;align-items:center;transform:translateY(130%);transition:transform .25s cubic-bezier(.2,1.1,.4,1)}
+#action.on{transform:none}
+#action .who{flex:1;min-width:0}
+#action .who b{display:block;font-size:14.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#action .who span{font-size:11.5px;color:var(--ink-soft);display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#action button{border:0;font:inherit;font-weight:700;border-radius:14px;padding:12px 12px;font-size:13.5px;white-space:nowrap;flex:none}
+#action .go2{background:var(--terra);color:#fff;box-shadow:0 4px 0 var(--terra-d)}
+#action .go2:active{box-shadow:0 2px 0 var(--terra-d);transform:translateY(2px)}
+#action .build{background:#4f7a4b;color:#fff;box-shadow:0 4px 0 #3b5c38}
+#action .build:active{box-shadow:0 2px 0 #3b5c38;transform:translateY(2px)}
+#action .soft{background:#f3e4c8;color:#4a3a26}
+
+/* voice notice */
+#vnote{position:fixed;left:10px;right:10px;top:calc(58px + env(safe-area-inset-top));z-index:40;max-width:460px;margin:0 auto;
+  background:#fff6e6;border:1px solid #e6cfa4;border-radius:18px;padding:13px 14px;box-shadow:0 10px 26px rgba(60,40,20,.24);display:none}
+#vnote.on{display:block}
+#vnote b{display:block;font-size:14.5px;margin-bottom:3px}
+#vnote p{margin:0 0 9px;font-size:13px;color:#5c4a34;line-height:1.4}
+#vnote .row2{display:flex;gap:8px;flex-wrap:wrap}
+#vnote button{border:0;font:inherit;font-weight:700;font-size:13px;border-radius:12px;padding:9px 12px}
+#vnote .p1{background:var(--terra);color:#fff}
+#vnote .p2{background:#f0e3c8;color:#4a3a26}
+
+/* place scene header inside the session */
+.placeart{width:64px;height:64px;flex:none}
+.placeart svg{width:100%;height:100%;display:block}
+.spk{border:0;background:#f3e4c8;color:#8f3d22;border-radius:12px;padding:9px 11px;font:inherit;font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center}
+.spk.on{background:#e6f0e2;color:#3f6b3c}
+
+/* plan sheet */
+.planlist{max-height:52dvh;overflow:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #f0e6d2}
+.prow:last-child{border-bottom:0}
+.pico{width:38px;height:38px;flex:none}
+.pico svg{width:100%;height:100%;display:block}
+.pt{flex:1;min-width:0}
+.pt b{display:block;font-size:14.5px;line-height:1.2}
+.pt span{font-size:11.5px;color:var(--ink-soft)}
+.pbtn{border:0;font:inherit;font-size:12.5px;font-weight:700;border-radius:11px;padding:8px 11px;background:#f3e4c8;color:#4a3a26}
+.pbtn.on{background:var(--terra);color:#fff}
+/* villagers */
+.vill{position:absolute;width:15px;height:25px;animation:vwalk 34s linear infinite alternate}
+.vill svg{width:100%;height:100%;display:block}
+@keyframes vwalk{from{transform:translate(0,0)}50%{transform:translate(6px,-230px)}to{transform:translate(-4px,-470px)}}
+
 </style>
 </head>
 <body>
@@ -180,28 +273,20 @@ a{color:var(--terra)}
   <main>
     <!-- TOWN -->
     <section id="s-town" class="screen active">
-      <div class="scene">
-        <div class="sky">
-          <div class="sun"></div>
-          <div class="hill h1"></div><div class="hill h2"></div>
-          <div class="bird" style="left:34px;top:22px">⌄</div>
-          <div class="bird" style="left:52px;top:16px">⌄</div>
+      <div id="stage">
+        <div id="world">
+          <svg class="ground" id="ground" aria-hidden="true"></svg>
+          <div id="plots2"></div>
+          <div id="player" aria-hidden="true"></div>
         </div>
-        <div class="ground"><div class="plots" id="plots"></div></div>
-      </div>
-      <div class="townbar">
-        <button class="btn primary" id="playDaily">Jouer aujourd'hui</button>
-        <button class="btn ghost small" id="choosePlace" style="flex:none">Choisir un lieu</button>
-      </div>
-      <p class="note" id="townNote"></p>
-    </section>
-
-    <!-- CHOOSE PLACE -->
-    <section id="s-choose" class="screen">
-      <div class="wrap">
-        <h2 class="h2t">Où veux-tu pratiquer ?</h2>
-        <p class="sub">Choisis le lieu. Cinq phrases, trois minutes.</p>
-        <div id="places"></div>
+        <button id="planBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg> Plan</button>
+        <div id="hintWalk">Glisse le pouce pour marcher</div>
+        <div id="joy"><div class="knob"></div></div>
+        <div id="action">
+          <div class="who"><b id="aName"></b><span id="aSub"></span></div>
+          <button class="build" id="aBuild" style="display:none">Construire</button>
+          <button class="go2" id="aGo">Entrer</button>
+        </div>
       </div>
     </section>
 
@@ -266,6 +351,8 @@ a{color:var(--terra)}
           <button class="linkish" id="editName">Changer</button>
           <div class="kv" style="margin-top:6px"><span>Voix française</span><b id="pVoice">activée</b></div>
           <button class="linkish" id="toggleVoice">Activer / désactiver</button>
+          <div id="vStatus" style="font-size:12.5px;color:var(--ink-soft);margin:2px 0 4px"></div>
+          <button class="linkish" id="testVoice">Tester la voix</button>
           <div class="kv" style="margin-top:6px"><span>Le lien du jeu</span><b id="pUrl" style="font-size:12px"></b></div>
           <button class="linkish" id="copyLink">Copier le lien</button>
           <br><button class="linkish" id="reset" style="color:#a04b32">Recommencer à zéro</button>
@@ -276,15 +363,24 @@ a{color:var(--terra)}
 
   <nav class="tabs">
     <button class="tab on" data-go="s-town"><span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>Ville</button>
-    <button class="tab" data-go="s-choose"><span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span>Jouer</button>
     <button class="tab" data-go="s-progress"><span class="ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M7 15l4-5 3 3 5-6"/></svg></span>Progrès</button>
   </nav>
 </div>
 
 <div class="sheet" id="sheet"><div class="inner" id="sheetInner"></div></div>
 <div class="toast" id="toast"></div>
+<div id="vnote" role="status">
+  <b>La voix ne sort pas</b>
+  <p id="vWhy">Sur iPhone, le petit bouton sur le côté coupe le son du navigateur. Mets-le sur sonner, monte le volume, puis réessaie.</p>
+  <div class="row2">
+    <button class="p1" id="vRetry">Réessayer</button>
+    <button class="p2" id="vSafari">Ouvrir dans Safari</button>
+    <button class="p2" id="vClose">Fermer</button>
+  </div>
+</div>
+
 <script>
-/* ---------- data ---------- */
+/* ================= data ================= */
 const BUILDINGS=[
  {id:'maison',fr:'La maison',en:'The house',cost:0,desc:'C\u2019est ici que tout commence.'},
  {id:'jardin',fr:'Le jardin',en:'The garden',cost:20,desc:'Des tomates, du piment, de la menthe.'},
@@ -308,15 +404,6 @@ const ICON={
  canada:'<path d="M12 3l2 4 3-1-1 4 3 2-3 2 1 4-3-1-2 4-2-4-3 1 1-4-3-2 3-2-1-4 3 1z"/>',
  mix:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18M3 12h18"/>'
 };
-const PLACES=[
- {id:'marche',fr:'Le march\u00e9',en:'Market',av:'marche',intro:'Une vendeuse t\u2019attend derri\u00e8re son \u00e9tal.'},
- {id:'cafe',fr:'Le caf\u00e9',en:'Caf\u00e9',av:'cafe',intro:'Le serveur essuie une table et vient vers toi.'},
- {id:'logement',fr:'Chez le propri\u00e9taire',en:'Housing & bank',av:'logement',intro:'Le propri\u00e9taire a sorti le bail.'},
- {id:'travail',fr:'Le bureau',en:'Work',av:'travail',intro:'Ton coll\u00e8gue t\u2019\u00e9crit avant la r\u00e9union.'},
- {id:'sante',fr:'La clinique',en:'Health',av:'sante',intro:'La salle d\u2019attente est presque vide.'},
- {id:'canada',fr:'Bureau d\u2019immigration',en:'Immigration & Canada',av:'canada',intro:'Un agent ouvre ton dossier.'}
-];
-
 /* ---------- building art ---------- */
 function art(k){
  const sh='<ellipse cx="50" cy="90" rx="34" ry="5" fill="rgba(90,58,24,.18)"/>';
@@ -360,59 +447,7 @@ function villagerSVG(v){
    <path d="M6 40 V22 q0 -6 6 -6 q6 0 6 6 v18z" fill="${v.cloth}"/>
  </svg>`;
 }
-function addVillagers_unused(){
- const g=document.querySelector('.ground');
- if(!g||g.querySelector('.vills'))return;
- const d=document.createElement('div');
- d.className='vills';
- d.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:0';
- d.innerHTML=VILLAGERS.map(v=>`<span style="position:absolute;left:${v.x};bottom:${v.y};animation:bob 3.4s ease-in-out infinite ${v.d}">${villagerSVG(v)}</span>`).join('');
- g.appendChild(d);
- const st=document.createElement('style');
- st.textContent='@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}';
- document.head.appendChild(st);
-}
-
-/* ---------- state ---------- */
-const KEY='batir.v1';
-const DEFAULT={name:'',mots:12,correct:0,earned:0,built:['maison'],streak:0,last:null,seen:{},voice:true,sessions:0};
-let S=Object.assign({},DEFAULT);
-try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
-function level(){return S.correct<80?1:(S.correct<200?2:3);}
-const LEVEL_NAME={1:'A1',2:'A2',3:'B1'};
-function perk(){return Math.floor(S.built.length/3);}
-function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
-function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
-function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’]/g,"'").replace(/[.,!?;:«»"]/g,'').replace(/\s+/g,' ').trim();}
-
-/* ---------- ui helpers ---------- */
-const $=s=>document.querySelector(s);
-function go(id){
- document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('active',e.id===id));
- document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.go===id));
- window.scrollTo({top:0,behavior:'instant'});
-}
-function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200);}
-function speak(text){
- if(!S.voice||!('speechSynthesis' in window))return;
- try{
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang='fr-FR';u.rate=.92;
-  const v=speechSynthesis.getVoices().find(x=>/fr[-_]FR/i.test(x.lang))||speechSynthesis.getVoices().find(x=>/^fr/i.test(x.lang));
-  if(v)u.voice=v;
-  speechSynthesis.speak(u);
- }catch(e){}
-}
-function header(){
- $('#streakN').textContent=S.streak;
- $('#motsN').textContent=S.mots;
-}
-/* ---------- item bank ----------
-   q = sentence with ___
-   hint = one specific pointer (EN), hintFr = same in FR
-   ruleFr / ruleEn = the rule shown under the answer                */
+/* ================= items ================= */
 const ITEMS=[
 /* ---- marché ---- */
 {id:"m1",place:"marche",lvl:1,type:"choice",q:"Bonjour, ___ voudrais un kilo de riz.",opts:["je","j'","moi"],a:"je",
@@ -712,151 +747,872 @@ const ITEMS=[
  hintFr:"« Si » + imparfait (« j'obtenais ») → conditionnel. « Pouvoir » avec « je » au conditionnel finit par -ais.",
  say:"Si j'obtenais le niveau NCLC 7, je pourrais déposer ma demande.",en:"If I reached NCLC 7, I could submit my application.",
  ruleFr:"Si + imparfait → conditionnel présent : je pourrais.",
- ruleEn:"If + imperfect → present conditional: je pourrais."}
+ ruleEn:"If + imperfect → present conditional: je pourrais."},
+/* ---- jardin ---- */
+{id:"jar1",place:"jardin",lvl:1,type:"choice",q:"Le voisin arrose ___ tomates tous les soirs.",opts:["ses","ces","c'est"],a:"ses",
+ hint:"The tomatoes belong to the neighbour. Which word shows that they are his?",
+ hintFr:"Les tomates sont au voisin. Quel mot montre qu'elles sont à lui ?",
+ say:"Le voisin arrose ses tomates tous les soirs.",en:"The neighbour waters his tomatoes every evening.",
+ ruleFr:"« Ses » dit à qui c'est : ses tomates, les siennes. « Ces » montre : ces tomates-là, celles qu'on voit.",
+ ruleEn:"« Ses » says whose: his tomatoes. « Ces » points: these tomatoes, the ones you can see."},
+{id:"jar2",place:"jardin",lvl:1,type:"type",q:"Il ___ chaud aujourd'hui.",answers:["fait"],
+ hint:"It is not « être » that carries the temperature in French. Which verb goes with « chaud » and « froid » ?",
+ hintFr:"Ce n'est pas « être » qui porte la température en français. Quel verbe va avec « chaud » et « froid » ?",
+ say:"Il fait chaud aujourd'hui.",en:"It is hot today.",
+ ruleFr:"La météo se dit avec « faire » : il fait chaud, il fait froid, il fait beau. « Il est » sert à l'heure : il est huit heures.",
+ ruleEn:"Weather uses « faire »: il fait chaud, il fait froid. « Il est » is for the time: il est huit heures."},
+{id:"jar3",place:"jardin",lvl:2,type:"choice",q:"Si ___ plus chaud, les tomates pousseraient mieux.",opts:["il faisait","il fait","il fera"],a:"il faisait",
+ hint:"Look at the second verb: « pousseraient ». Which tense does a « si » clause need to go with it?",
+ hintFr:"Regarde le deuxième verbe : « pousseraient ». Quel temps faut-il après « si » pour aller avec ?",
+ say:"Si il faisait plus chaud, les tomates pousseraient mieux.",en:"If it were hotter, the tomatoes would grow better.",
+ ruleFr:"Si + imparfait, puis conditionnel : si il faisait plus chaud, elles pousseraient mieux. On ne met jamais « si + conditionnel ».",
+ ruleEn:"Si + imperfect, then conditional: if it were hotter, they would grow better. Never « si + conditional »."},
+{id:"jar4",place:"jardin",lvl:2,type:"type",q:"J'ai besoin ___ arroser avant la nuit.",answers:["d'","d"],
+ hint:"The verb « avoir besoin » brings a small word of its own, and the next word starts with a vowel.",
+ hintFr:"« Avoir besoin » amène un petit mot à lui, et le mot suivant commence par une voyelle.",
+ say:"J'ai besoin d'arroser avant la nuit.",en:"I need to water before nightfall.",
+ ruleFr:"« Avoir besoin de » + infinitif : j'ai besoin de partir. Devant une voyelle, « de » devient « d' » : besoin d'arroser.",
+ ruleEn:"« Avoir besoin de » + infinitive: j'ai besoin de partir. Before a vowel « de » becomes « d' »."},
+{id:"jar5",place:"jardin",lvl:3,type:"choice",q:"Le voisin m'a demandé ___ je pouvais arroser ses plantes.",opts:["si","que","quand"],a:"si",
+ hint:"He asked a question with no question word in it: can you or can't you? French reports that kind of question with one small word.",
+ hintFr:"Il a posé une question sans mot interrogatif : tu peux ou tu ne peux pas ? Le français rapporte cette question avec un petit mot.",
+ say:"Le voisin m'a demandé si je pouvais arroser ses plantes.",en:"The neighbour asked me whether I could water his plants.",
+ ruleFr:"Question fermée rapportée : demander si. « Il m'a demandé si je pouvais » = oui ou non. « Que » annonce une information, pas un choix.",
+ ruleEn:"Reported yes/no question: demander si. « Que » introduces a statement, not a choice."},
+
+/* ---- boulangerie ---- */
+{id:"bou1",place:"boulangerie",lvl:1,type:"choice",q:"Bonjour, je voudrais ___ beurre, s'il vous plaît.",opts:["du","le","un"],a:"du",
+ hint:"You want some butter, not all of it and not one whole block counted out. Which article is for a quantity you don't count?",
+ hintFr:"Tu veux du beurre, pas tout le beurre et pas un morceau compté. Quel article sert pour une quantité qu'on ne compte pas ?",
+ say:"Bonjour, je voudrais du beurre, s'il vous plaît.",en:"Hello, I would like some butter, please.",
+ ruleFr:"Quantité non comptée : du, de la, des. Du beurre, du pain. « Le beurre » veut dire tout le beurre.",
+ ruleEn:"Uncounted quantity: du, de la, des. Du beurre, du pain. « Le beurre » means all the butter."},
+{id:"bou2",place:"boulangerie",lvl:1,type:"type",q:"Il n'y a plus ___ baguettes.",answers:["de","d'"],
+ hint:"The sentence is negative. What happens to « des » after « ne … pas » and « plus » ?",
+ hintFr:"La phrase est négative. Que devient « des » après « ne … pas » et « plus » ?",
+ say:"Il n'y a plus de baguettes.",en:"There are no more baguettes.",
+ ruleFr:"À la forme négative, « des » devient « de » : il y a des baguettes → il n'y a plus de baguettes.",
+ ruleEn:"In the negative, « des » becomes « de »: there are baguettes → there are no more baguettes."},
+{id:"bou3",place:"boulangerie",lvl:1,type:"type",q:"La boulangerie ___ à sept heures du matin.",answers:["ouvre"],
+ hint:"The subject is « la boulangerie » : one shop, third person. Which ending does a regular -er verb take there?",
+ hintFr:"Le sujet est « la boulangerie » : un seul commerce, troisième personne. Quelle terminaison prend un verbe en -er ?",
+ say:"La boulangerie ouvre à sept heures du matin.",en:"The bakery opens at seven in the morning.",
+ ruleFr:"Présent, il/elle : le verbe en -er prend -e. La boulangerie ouvre, elle ferme à dix-neuf heures.",
+ ruleEn:"Present, he/she: -er verbs take -e. The bakery opens, it closes at seven."},
+{id:"bou4",place:"boulangerie",lvl:2,type:"choice",q:"Si vous arrivez après 19 h, il n'y ___ plus de pain.",opts:["aura","aurait","avait"],a:"aura",
+ hint:"« Si vous arrivez » is in the present. What does the other half of the sentence promise about later?",
+ hintFr:"« Si vous arrivez » est au présent. Que promet l'autre moitié de la phrase pour plus tard ?",
+ say:"Si vous arrivez après 19 h, il n'y aura plus de pain.",en:"If you come after 7 pm, there will be no bread left.",
+ ruleFr:"Si + présent, puis futur : si vous arrivez tard, il n'y aura plus de pain.",
+ ruleEn:"Si + present, then future: if you come late, there will be no bread left."},
+{id:"bou5",place:"boulangerie",lvl:3,type:"choice",q:"Il faut que je ___ le pain avant midi.",opts:["prenne","prends","prendrai"],a:"prenne",
+ hint:"« Il faut que » always pulls the verb into one particular mood. Which form is it?",
+ hintFr:"« Il faut que » entraîne toujours le verbe dans un mode précis. Lequel ?",
+ say:"Il faut que je prenne le pain avant midi.",en:"I need to pick up the bread before noon.",
+ ruleFr:"« Il faut que » + subjonctif : il faut que je prenne, que tu prennes. Pas l'indicatif « je prends ».",
+ ruleEn:"« Il faut que » + subjunctive: il faut que je prenne. Not the indicative « je prends »."},
+
+/* ---- école ---- */
+{id:"eco1",place:"ecole",lvl:1,type:"choice",q:"Ma fille ___ à l'école à huit heures.",opts:["va","vais","vas"],a:"va",
+ hint:"« Ma fille » is one other person: elle. Which form of « aller » goes with elle ?",
+ hintFr:"« Ma fille », c'est une autre personne : elle. Quelle forme de « aller » va avec elle ?",
+ say:"Ma fille va à l'école à huit heures.",en:"My daughter goes to school at eight.",
+ ruleFr:"Aller au présent : je vais, tu vas, il/elle va. Ma fille va.",
+ ruleEn:"Aller in the present: je vais, tu vas, il/elle va. My daughter goes."},
+{id:"eco2",place:"ecole",lvl:1,type:"type",q:"La réunion des parents ___ à 18 h.",answers:["commence"],
+ hint:"The subject is « la réunion » : elle. A regular -er verb, third person singular.",
+ hintFr:"Le sujet est « la réunion » : elle. Un verbe régulier en -er, troisième personne du singulier.",
+ say:"La réunion des parents commence à 18 h.",en:"The parents' meeting starts at 6 pm.",
+ ruleFr:"Présent, elle : -e. La réunion commence, elle finit à 19 h.",
+ ruleEn:"Present, she/it: -e. The meeting starts, it ends at 7 pm."},
+{id:"eco3",place:"ecole",lvl:2,type:"type",q:"J'ai inscrit mon fils ___ l'école du quartier.",answers:["à","a"],
+ hint:"« Inscrire » brings a small word before the place. Which one goes before « l'école » ?",
+ hintFr:"« Inscrire » amène un petit mot devant le lieu. Lequel devant « l'école » ?",
+ say:"J'ai inscrit mon fils à l'école du quartier.",en:"I enrolled my son at the local school.",
+ ruleFr:"Inscrire quelqu'un à : j'ai inscrit mon fils à l'école. « À » indique le lieu où on entre.",
+ ruleEn:"Inscrire quelqu'un à: I enrolled my son at the school. « À » marks the place you join."},
+{id:"eco4",place:"ecole",lvl:2,type:"choice",q:"La maîtresse nous a demandé ___ venir à 18 h.",opts:["de","à","pour"],a:"de",
+ hint:"« Demander » needs a small word before the next verb. It is not the same one « commencer » uses.",
+ hintFr:"« Demander » a besoin d'un petit mot devant le verbe suivant. Ce n'est pas celui de « commencer ».",
+ say:"La maîtresse nous a demandé de venir à 18 h.",en:"The teacher asked us to come at 6 pm.",
+ ruleFr:"Demander de + infinitif : elle nous a demandé de venir. « Commencer à » prend « à », « demander » prend « de ».",
+ ruleEn:"Demander de + infinitive. « Commencer à » takes « à »; « demander » takes « de »."},
+{id:"eco5",place:"ecole",lvl:3,type:"choice",q:"Il faut que ma fille ___ ses devoirs avant le dîner.",opts:["fasse","fait","fera"],a:"fasse",
+ hint:"« Il faut que » again. Which form of « faire » does it demand?",
+ hintFr:"« Il faut que » encore. Quelle forme de « faire » exige-t-il ?",
+ say:"Il faut que ma fille fasse ses devoirs avant le dîner.",en:"My daughter has to do her homework before dinner.",
+ ruleFr:"« Il faut que » + subjonctif : il faut que je fasse, qu'elle fasse.",
+ ruleEn:"« Il faut que » + subjunctive: il faut que je fasse, qu'elle fasse."},
+
+/* ---- bibliothèque ---- */
+{id:"bib1",place:"bibliotheque",lvl:1,type:"choice",q:"Je voudrais ___ un livre.",opts:["emprunter","emprunte","emprunté"],a:"emprunter",
+ hint:"After « je voudrais », the next verb stays in one form, the one you find in the dictionary.",
+ hintFr:"Après « je voudrais », le verbe suivant garde une seule forme, celle du dictionnaire.",
+ say:"Je voudrais emprunter un livre.",en:"I would like to borrow a book.",
+ ruleFr:"Vouloir + infinitif : je voudrais emprunter. Le deuxième verbe ne se conjugue pas.",
+ ruleEn:"Vouloir + infinitive: I would like to borrow. The second verb is not conjugated."},
+{id:"bib2",place:"bibliotheque",lvl:1,type:"type",q:"Vous avez une carte ___ bibliothèque ?",answers:["de","d'"],
+ hint:"The card belongs to the library: a card of the library. Which little word links the two nouns?",
+ hintFr:"La carte appartient à la bibliothèque : une carte de la bibliothèque. Quel petit mot relie les deux noms ?",
+ say:"Vous avez une carte de bibliothèque ?",en:"Do you have a library card?",
+ ruleFr:"Nom + de + nom : une carte de bibliothèque, un billet de train. On ne répète pas l'article.",
+ ruleEn:"Noun + de + noun: a library card, a train ticket. The article is dropped."},
+{id:"bib3",place:"bibliotheque",lvl:2,type:"type",q:"Je dois rendre ce livre ___ vendredi.",answers:["avant"],
+ hint:"Friday is the deadline. You must be back earlier than that day, not on it.",
+ hintFr:"Vendredi est la limite. Tu dois revenir plus tôt que ce jour, pas ce jour-là.",
+ say:"Je dois rendre ce livre avant vendredi.",en:"I have to return this book before Friday.",
+ ruleFr:"« Avant » = plus tôt que. « Avant vendredi » : au plus tard jeudi. « Après » = plus tard.",
+ ruleEn:"« Avant » = earlier than. « Avant vendredi » means by Thursday at the latest."},
+{id:"bib4",place:"bibliotheque",lvl:2,type:"choice",q:"Ce livre, je l'ai déjà ___ .",opts:["lu","lis","lire"],a:"lu",
+ hint:"« J'ai » is the auxiliary « avoir ». Which form follows it: the infinitive, the present, or the past participle?",
+ hintFr:"« J'ai » est l'auxiliaire « avoir ». Quelle forme suit : l'infinitif, le présent ou le participe passé ?",
+ say:"Ce livre, je l'ai déjà lu.",en:"That book, I have already read it.",
+ ruleFr:"Passé composé avec avoir : avoir + participe passé. J'ai lu, j'ai pris, j'ai fini.",
+ ruleEn:"Passé composé with avoir: avoir + past participle. J'ai lu, j'ai pris, j'ai fini."},
+{id:"bib5",place:"bibliotheque",lvl:3,type:"choice",q:"C'est le livre ___ je t'ai parlé.",opts:["dont","que","qui"],a:"dont",
+ hint:"Look at the verb: « parler de quelque chose ». Which relative word carries that « de » ?",
+ hintFr:"Regarde le verbe : « parler de quelque chose ». Quel mot relatif porte ce « de » ?",
+ say:"C'est le livre dont je t'ai parlé.",en:"That is the book I told you about.",
+ ruleFr:"« Parler de » devient « dont » : le livre dont je parle. « Que » remplace un objet direct, « qui » un sujet.",
+ ruleEn:"« Parler de » becomes « dont »: the book I talk about. « Que » replaces a direct object, « qui » a subject."},
+
+/* ---- stade ---- */
+{id:"sta1",place:"stade",lvl:1,type:"choice",q:"On ___ au stade samedi ?",opts:["va","allons","vais"],a:"va",
+ hint:"« On » is a strange subject: it is one person or several, but the verb treats it as one.",
+ hintFr:"« On » est un sujet étrange : une personne ou plusieurs, mais le verbe le traite comme une seule.",
+ say:"On va au stade samedi ?",en:"Shall we go to the stadium on Saturday?",
+ ruleFr:"« On » prend toujours la troisième personne du singulier : on va, on joue, on gagne.",
+ ruleEn:"« On » always takes the third person singular: on va, on joue, on gagne."},
+{id:"sta2",place:"stade",lvl:1,type:"type",q:"Tu veux ___ avec nous ?",answers:["venir"],
+ hint:"After « tu veux », the second verb stays in the dictionary form.",
+ hintFr:"Après « tu veux », le deuxième verbe reste à la forme du dictionnaire.",
+ say:"Tu veux venir avec nous ?",en:"Do you want to come with us?",
+ ruleFr:"Vouloir + infinitif : tu veux venir, tu veux jouer.",
+ ruleEn:"Vouloir + infinitive: you want to come, you want to play."},
+{id:"sta3",place:"stade",lvl:2,type:"type",q:"Je joue au foot ___ trois ans.",answers:["depuis"],
+ hint:"The action started three years ago and is still going. French has one word for that, and it is not « pour ».",
+ hintFr:"L'action a commencé il y a trois ans et continue. Le français a un mot pour ça, et ce n'est pas « pour ».",
+ say:"Je joue au foot depuis trois ans.",en:"I have been playing football for three years.",
+ ruleFr:"Action commencée et encore en cours : « depuis » + durée. Je joue depuis trois ans. « Pendant » = durée terminée.",
+ ruleEn:"Action started and still going: « depuis » + duration. « Pendant » is a finished period."},
+{id:"sta4",place:"stade",lvl:2,type:"choice",q:"Notre équipe a ___ le match deux à un.",opts:["gagné","gagne","gagner"],a:"gagné",
+ hint:"« A » is « avoir ». What form comes after it to say what happened?",
+ hintFr:"« A » est « avoir ». Quelle forme vient après pour dire ce qui s'est passé ?",
+ say:"Notre équipe a gagné le match deux à un.",en:"Our team won the match two to one.",
+ ruleFr:"Passé composé : avoir + participe passé. Elle a gagné, elle a perdu.",
+ ruleEn:"Passé composé: avoir + past participle. She won, she lost."},
+{id:"sta5",place:"stade",lvl:3,type:"choice",q:"Si on gagne samedi, on ___ en finale.",opts:["sera","serait","est"],a:"sera",
+ hint:"« Si on gagne » is present tense. What does the other half announce: now, or later?",
+ hintFr:"« Si on gagne » est au présent. L'autre moitié annonce quoi : maintenant, ou plus tard ?",
+ say:"Si on gagne samedi, on sera en finale.",en:"If we win on Saturday, we will be in the final.",
+ ruleFr:"Si + présent, puis futur : si on gagne, on sera en finale.",
+ ruleEn:"Si + present, then future: if we win, we will be in the final."},
+
+/* ---- mairie ---- */
+{id:"mai1",place:"mairie",lvl:1,type:"choice",q:"Je voudrais ___ un rendez-vous.",opts:["prendre","prends","pris"],a:"prendre",
+ hint:"After « je voudrais », the next verb keeps its dictionary form.",
+ hintFr:"Après « je voudrais », le verbe suivant garde sa forme du dictionnaire.",
+ say:"Je voudrais prendre un rendez-vous.",en:"I would like to make an appointment.",
+ ruleFr:"Vouloir + infinitif : je voudrais prendre. Le deuxième verbe reste à l'infinitif.",
+ ruleEn:"Vouloir + infinitive: the second verb stays in the infinitive."},
+{id:"mai2",place:"mairie",lvl:1,type:"type",q:"La mairie est ouverte ___ lundi au vendredi.",answers:["du"],
+ hint:"The sentence already says « au vendredi ». Which form of « de » answers it?",
+ hintFr:"La phrase dit déjà « au vendredi ». Quelle forme de « de » lui répond ?",
+ say:"La mairie est ouverte du lundi au vendredi.",en:"The town hall is open from Monday to Friday.",
+ ruleFr:"Du … au … : du lundi au vendredi. « De » + « le » donne « du », comme « à » + « le » donne « au ».",
+ ruleEn:"Du … au …: from Monday to Friday. « De + le » becomes « du », just as « à + le » becomes « au »."},
+{id:"mai3",place:"mairie",lvl:2,type:"type",q:"Il faut apporter une pièce ___ identité.",answers:["d'","d"],
+ hint:"« Pièce » and « identité » are linked by a little word, and the next word starts with a vowel.",
+ hintFr:"« Pièce » et « identité » sont reliés par un petit mot, et le mot suivant commence par une voyelle.",
+ say:"Il faut apporter une pièce d'identité.",en:"You have to bring a piece of ID.",
+ ruleFr:"Nom + de + nom : une pièce d'identité, un permis de conduire. Devant une voyelle, « de » devient « d' ».",
+ ruleEn:"Noun + de + noun: une pièce d'identité. Before a vowel « de » becomes « d' »."},
+{id:"mai4",place:"mairie",lvl:2,type:"choice",q:"Le guichet ___ à midi.",opts:["ferme","ferment","fermes"],a:"ferme",
+ hint:"« Le guichet » : one window, third person singular. Which ending?",
+ hintFr:"« Le guichet » : un seul guichet, troisième personne du singulier. Quelle terminaison ?",
+ say:"Le guichet ferme à midi.",en:"The counter closes at noon.",
+ ruleFr:"Présent, il : -e. Le guichet ferme, il ouvre à quatorze heures.",
+ ruleEn:"Present, he/it: -e. The counter closes, it opens at 2 pm."},
+{id:"mai5",place:"mairie",lvl:3,type:"choice",q:"Je viendrai dès que j'___ le papier.",opts:["aurai","ai","aurais"],a:"aurai",
+ hint:"« Je viendrai » is future. The paper is not in your hands yet, so « dès que » also looks forward.",
+ hintFr:"« Je viendrai » est au futur. Tu n'as pas encore le papier, donc « dès que » regarde aussi devant.",
+ say:"Je viendrai dès que j'aurai le papier.",en:"I will come as soon as I have the paper.",
+ ruleFr:"« Dès que » + futur quand l'action est à venir : dès que j'aurai le papier, je viendrai.",
+ ruleEn:"« Dès que » takes the future when the action is still to come."},
+
+/* ---- compléments niveau 1 ---- */
+{id:"m9",place:"marche",lvl:1,type:"type",q:"Je voudrais deux kilos ___ pommes.",answers:["de","d'"],
+ hint:"After a quantity (« deux kilos »), French does not keep the plural article. What does « des » become?",
+ hintFr:"Après une quantité (« deux kilos »), le français ne garde pas l'article pluriel. Que devient « des » ?",
+ say:"Je voudrais deux kilos de pommes.",en:"I would like two kilos of apples.",
+ ruleFr:"Après une quantité, « des » devient « de » : deux kilos de pommes, beaucoup de monde.",
+ ruleEn:"After a quantity, « des » becomes « de »: two kilos of apples, a lot of people."},
+{id:"m10",place:"marche",lvl:1,type:"choice",q:"___ marché, on trouve des fruits frais.",opts:["Au","À le","Aux"],a:"Au",
+ hint:"« à » and « le » meet in front of a masculine noun. French joins them into one word.",
+ hintFr:"« à » et « le » se rencontrent devant un nom masculin. Le français les colle en un seul mot.",
+ say:"Au marché, on trouve des fruits frais.",en:"At the market you find fresh fruit.",
+ ruleFr:"À + le = au. À + les = aux. Au marché, aux halles.",
+ ruleEn:"À + le = au. À + les = aux. At the market, at the halls."},
+{id:"c9",place:"cafe",lvl:1,type:"choice",q:"Je voudrais ___ verre d’eau, s’il vous plaît.",opts:["un","une","des"],a:"un",
+ hint:"« Verre » is masculine singular, and you are asking for one.",
+ hintFr:"« Verre » est masculin singulier, et tu en demandes un seul.",
+ say:"Je voudrais un verre d’eau, s’il vous plaît.",en:"I would like a glass of water, please.",
+ ruleFr:"Un devant un nom masculin, une devant un nom féminin : un verre, une tasse.",
+ ruleEn:"Un before a masculine noun, une before a feminine one: a glass, a cup."},
+{id:"c10",place:"cafe",lvl:1,type:"choice",q:"___ est la terrasse ?",opts:["Où","Quand","Qui"],a:"Où",
+ hint:"You are looking for a place, not a person and not a time.",
+ hintFr:"Tu cherches un endroit, pas une personne et pas un moment.",
+ say:"Où est la terrasse ?",en:"Where is the terrace?",
+ ruleFr:"« Où » demande le lieu, « quand » le moment, « qui » la personne.",
+ ruleEn:"« Où » asks where, « quand » when, « qui » who."},
+{id:"l9",place:"logement",lvl:1,type:"type",q:"L’appartement est ___ troisième étage.",answers:["au"],
+ hint:"« à » meets « le » in front of « troisième ». French makes one word of the two.",
+ hintFr:"« à » rencontre « le » devant « troisième ». Le français en fait un seul mot.",
+ say:"L’appartement est au troisième étage.",en:"The flat is on the third floor.",
+ ruleFr:"À + le = au : au troisième étage, au rez-de-chaussée.",
+ ruleEn:"À + le = au: on the third floor, on the ground floor."},
+{id:"l10",place:"logement",lvl:1,type:"type",q:"La cuisine est petite, ___ la chambre est grande.",answers:["mais"],
+ hint:"The two halves go against each other: small here, big there. Which little word marks the contrast?",
+ hintFr:"Les deux moitiés se contredisent : petite ici, grande là. Quel petit mot marque le contraste ?",
+ say:"La cuisine est petite, mais la chambre est grande.",en:"The kitchen is small, but the bedroom is big.",
+ ruleFr:"« Mais » oppose deux idées : petite mais claire. « Et » les additionne.",
+ ruleEn:"« Mais » contrasts two ideas; « et » adds them."},
+{id:"t9",place:"travail",lvl:1,type:"type",q:"Je commence ___ neuf heures.",answers:["à","a"],
+ hint:"A time of day takes one small word in front of it, the same one as in « à midi ».",
+ hintFr:"Une heure prend un petit mot devant elle, le même que dans « à midi ».",
+ say:"Je commence à neuf heures.",en:"I start at nine.",
+ ruleFr:"L'heure : à neuf heures, à midi, à quatorze heures trente.",
+ ruleEn:"The time: at nine, at noon, at half past two."},
+{id:"t10",place:"travail",lvl:1,type:"type",q:"Mon collègue est en réunion, il ___ dans dix minutes.",answers:["revient"],
+ hint:"The verb is « revenir », and the subject is « il ». A regular -ir verb like this ends in -t.",
+ hintFr:"Le verbe est « revenir », et le sujet est « il ». Un verbe en -ir comme celui-ci finit par -t.",
+ say:"Mon collègue est en réunion, il revient dans dix minutes.",en:"My colleague is in a meeting, he is back in ten minutes.",
+ ruleFr:"Présent, il : il revient, il vient, il part. La terminaison est -t.",
+ ruleEn:"Present, he: he comes back, he comes, he leaves. The ending is -t."},
+{id:"s9",place:"sante",lvl:1,type:"choice",q:"J’ai ___ rendez-vous à quinze heures.",opts:["un","une","des"],a:"un",
+ hint:"« Rendez-vous » is masculine singular and you have one appointment.",
+ hintFr:"« Rendez-vous » est masculin singulier et tu as un seul rendez-vous.",
+ say:"J’ai un rendez-vous à quinze heures.",en:"I have an appointment at three.",
+ ruleFr:"Un rendez-vous : le nom est masculin, même s'il finit par -vous.",
+ ruleEn:"Un rendez-vous: the noun is masculine, even though it ends in -vous."},
+{id:"s10",place:"sante",lvl:1,type:"type",q:"Vous avez de la fièvre ___ hier.",answers:["depuis"],
+ hint:"The fever started yesterday and has not stopped. French uses one word for « since ».",
+ hintFr:"La fièvre a commencé hier et n'a pas cessé. Le français a un mot pour « since ».",
+ say:"Vous avez de la fièvre depuis hier.",en:"You have had a fever since yesterday.",
+ ruleFr:"« Depuis » + un point de départ : depuis hier, depuis lundi, depuis deux jours.",
+ ruleEn:"« Depuis » + a starting point: since yesterday, since Monday, for two days."},
+{id:"i9",place:"canada",lvl:1,type:"type",q:"Il faut ___ un dossier complet.",answers:["déposer","deposer"],
+ hint:"« Il faut » is followed by the verb in its dictionary form, the one that ends in -er here.",
+ hintFr:"« Il faut » est suivi du verbe à la forme du dictionnaire, celle qui finit par -er ici.",
+ say:"Il faut déposer un dossier complet.",en:"You have to submit a complete file.",
+ ruleFr:"« Il faut » + infinitif : il faut déposer, il faut attendre.",
+ ruleEn:"« Il faut » + infinitive: you have to submit, you have to wait."},
+{id:"i10",place:"canada",lvl:1,type:"type",q:"J’ai reçu un courriel ___ l’ambassade.",answers:["de","d'"],
+ hint:"The email comes from the embassy. Which little word shows where it comes from?",
+ hintFr:"Le courriel vient de l'ambassade. Quel petit mot montre l'origine ?",
+ say:"J’ai reçu un courriel de l’ambassade.",en:"I received an email from the embassy.",
+ ruleFr:"L'origine : de. Un courriel de l'ambassade, une lettre de la mairie.",
+ ruleEn:"Origin: de. An email from the embassy, a letter from the town hall."},
+{id:"jar6",place:"jardin",lvl:1,type:"choice",q:"Il y a ___ tomates dans le jardin.",opts:["des","du","de"],a:"des",
+ hint:"Tomatoes can be counted and there are several. Which article goes with a plural you can count?",
+ hintFr:"Les tomates se comptent et il y en a plusieurs. Quel article va avec un pluriel qu'on compte ?",
+ say:"Il y a des tomates dans le jardin.",en:"There are tomatoes in the garden.",
+ ruleFr:"Pluriel compté : des tomates, des fleurs. « Du » est pour ce qui ne se compte pas : du basilic.",
+ ruleEn:"Countable plural: des tomates. « Du » is for what cannot be counted: du basilic."},
+{id:"jar7",place:"jardin",lvl:1,type:"type",q:"J’arrose les plantes tous ___ soirs.",answers:["les"],
+ hint:"« Tous » needs a second small word before « soirs » to mean every evening.",
+ hintFr:"« Tous » a besoin d'un deuxième petit mot devant « soirs » pour dire chaque soir.",
+ say:"J’arrose les plantes tous les soirs.",en:"I water the plants every evening.",
+ ruleFr:"Tous les + pluriel = chaque : tous les soirs, tous les jours, toutes les semaines.",
+ ruleEn:"Tous les + plural = every: every evening, every day, every week."},
+{id:"bou6",place:"boulangerie",lvl:1,type:"choice",q:"Vous avez ___ gâteaux ?",opts:["des","de","du"],a:"des",
+ hint:"Several cakes, and the sentence is a question, not a negative. Which article stays?",
+ hintFr:"Plusieurs gâteaux, et la phrase est une question, pas une négation. Quel article reste ?",
+ say:"Vous avez des gâteaux ?",en:"Do you have any cakes?",
+ ruleFr:"À la forme affirmative et interrogative, le pluriel garde « des » : vous avez des gâteaux ?",
+ ruleEn:"Affirmative and questions keep « des »: do you have any cakes?"},
+{id:"bou7",place:"boulangerie",lvl:1,type:"type",q:"La boulangerie est fermée ___ lundi.",answers:["le"],
+ hint:"This happens every Monday, not on one particular Monday. Which small word makes it a habit?",
+ hintFr:"Cela arrive chaque lundi, pas un lundi précis. Quel petit mot en fait une habitude ?",
+ say:"La boulangerie est fermée le lundi.",en:"The bakery is closed on Mondays.",
+ ruleFr:"Habitude : « le » + jour. Fermé le lundi = tous les lundis. « Ce lundi » = un seul.",
+ ruleEn:"Habit: « le » + day. Closed on Mondays. « Ce lundi » means one particular Monday."},
+{id:"eco6",place:"ecole",lvl:1,type:"type",q:"Les enfants ___ à la cantine à midi.",answers:["mangent"],
+ hint:"The subject is « les enfants », plural. A regular -er verb takes -ent there, and you hear nothing.",
+ hintFr:"Le sujet est « les enfants », au pluriel. Un verbe en -er prend -ent, et on ne l'entend pas.",
+ say:"Les enfants mangent à la cantine à midi.",en:"The children eat in the canteen at noon.",
+ ruleFr:"Présent, ils : -ent, qui ne s'entend pas. Ils mangent, elles arrivent.",
+ ruleEn:"Present, they: -ent, which you do not hear. They eat, they arrive."},
+{id:"eco7",place:"ecole",lvl:1,type:"choice",q:"Il y a ___ enfants dans la cour.",opts:["beaucoup d’","beaucoup de","beaucoup des"],a:"beaucoup d’",
+ hint:"« Beaucoup de » meets a word starting with a vowel. What happens to « de » ?",
+ hintFr:"« Beaucoup de » rencontre un mot qui commence par une voyelle. Que devient « de » ?",
+ say:"Il y a beaucoup d’enfants dans la cour.",en:"There are a lot of children in the playground.",
+ ruleFr:"Beaucoup de + nom. Devant une voyelle, « de » devient « d' » : beaucoup d'enfants.",
+ ruleEn:"Beaucoup de + noun. Before a vowel « de » becomes « d' »: a lot of children."},
+{id:"bib6",place:"bibliotheque",lvl:1,type:"choice",q:"Je cherche un livre ___ enfants.",opts:["pour","à","de"],a:"pour",
+ hint:"The book is made for children. Which word says « intended for » ?",
+ hintFr:"Le livre est fait pour les enfants. Quel mot dit « destiné à » ?",
+ say:"Je cherche un livre pour enfants.",en:"I am looking for a children's book.",
+ ruleFr:"« Pour » dit la destination : un livre pour enfants, des lunettes pour lire.",
+ ruleEn:"« Pour » marks the purpose: a book for children, glasses for reading."},
+{id:"bib7",place:"bibliotheque",lvl:1,type:"type",q:"La bibliothèque ___ à dix-huit heures.",answers:["ferme"],
+ hint:"One library, third person singular. A regular -er verb takes -e.",
+ hintFr:"Une seule bibliothèque, troisième personne du singulier. Un verbe en -er prend -e.",
+ say:"La bibliothèque ferme à dix-huit heures.",en:"The library closes at six.",
+ ruleFr:"Présent, elle : -e. Elle ferme, elle ouvre à dix heures.",
+ ruleEn:"Present, she/it: -e. It closes, it opens at ten."},
+{id:"sta6",place:"stade",lvl:1,type:"choice",q:"Il y a ___ monde au stade samedi.",opts:["du","des","le"],a:"du",
+ hint:"« Monde » here means people in general, not a number you can count. Which article goes with that?",
+ hintFr:"« Monde » veut dire les gens, pas un nombre qu'on compte. Quel article va avec ?",
+ say:"Il y a du monde au stade samedi.",en:"There are a lot of people at the ground on Saturday.",
+ ruleFr:"« Du monde » = beaucoup de gens. C'est une quantité qu'on ne compte pas.",
+ ruleEn:"« Du monde » means a lot of people: an uncounted quantity."},
+{id:"sta7",place:"stade",lvl:1,type:"choice",q:"On joue ___ le terrain depuis dix ans.",opts:["sur","dans","à"],a:"sur",
+ hint:"A pitch is a surface you play on top of, not a box you go inside.",
+ hintFr:"Un terrain est une surface, on joue dessus, on n'entre pas dedans.",
+ say:"On joue sur le terrain depuis dix ans.",en:"We have been playing on the pitch for ten years.",
+ ruleFr:"Surface : sur le terrain, sur la table. Intérieur : dans la salle.",
+ ruleEn:"Surface: on the pitch, on the table. Inside: in the room."},
+{id:"mai6",place:"mairie",lvl:1,type:"type",q:"Prenez un numéro et ___ votre tour.",answers:["attendez"],
+ hint:"The first verb is « prenez », a vous form in the imperative. The next one follows the same pattern.",
+ hintFr:"Le premier verbe est « prenez », un impératif à la forme vous. Le suivant suit le même modèle.",
+ say:"Prenez un numéro et attendez votre tour.",en:"Take a number and wait your turn.",
+ ruleFr:"Impératif (vous) : prenez, attendez, patientez. Pas de pronom sujet devant le verbe.",
+ ruleEn:"Imperative (vous): take, wait. No subject pronoun in front of the verb."},
+{id:"mai7",place:"mairie",lvl:1,type:"choice",q:"Le formulaire est ___ remplir en noir.",opts:["à","de","pour"],a:"à",
+ hint:"« Est » + a verb in its dictionary form means « has to be done ». Which small word does that?",
+ hintFr:"« Est » + un verbe à l'infinitif veut dire « doit être fait ». Quel petit mot fait ça ?",
+ say:"Le formulaire est à remplir en noir.",en:"The form has to be filled in in black.",
+ ruleFr:"« Être à + infinitif » = il faut : le formulaire est à remplir.",
+ ruleEn:"« Être à + infinitive » = it must be done: the form is to be filled in."},
+
+/* ---- un dernier niveau 1 par lieu ---- */
+{id:"jar8",place:"jardin",lvl:1,type:"type",q:"Le chat ___ sous la table.",answers:["dort"],
+ hint:"The verb is « dormir », and the subject is « le chat » : il. Which form does it take?",
+ hintFr:"Le verbe est « dormir », et le sujet est « le chat » : il. Quelle forme prend-il ?",
+ say:"Le chat dort sous la table.",en:"The cat is asleep under the table.",
+ ruleFr:"Dormir au présent : je dors, tu dors, il dort, nous dormons.",
+ ruleEn:"Dormir in the present: je dors, tu dors, il dort."},
+{id:"eco8",place:"ecole",lvl:1,type:"type",q:"La maîtresse ___ aux parents dans la cour.",answers:["parle"],
+ hint:"One teacher, third person singular. A regular -er verb takes -e.",
+ hintFr:"Une seule maîtresse, troisième personne du singulier. Un verbe en -er prend -e.",
+ say:"La maîtresse parle aux parents dans la cour.",en:"The teacher talks to the parents in the playground.",
+ ruleFr:"Présent, elle : -e. Elle parle, elle explique.",
+ ruleEn:"Present, she: -e. She talks, she explains."},
+{id:"bib8",place:"bibliotheque",lvl:1,type:"type",q:"Je ___ ce livre en trois jours.",answers:["lis"],
+ hint:"The verb is « lire », and the subject is « je ». It looks like « il lit » but takes an -s.",
+ hintFr:"Le verbe est « lire », et le sujet est « je ». Il ressemble à « il lit » mais prend un -s.",
+ say:"Je lis ce livre en trois jours.",en:"I read this book in three days.",
+ ruleFr:"Lire au présent : je lis, tu lis, il lit, nous lisons.",
+ ruleEn:"Lire in the present: je lis, tu lis, il lit."},
+{id:"sta8",place:"stade",lvl:1,type:"choice",q:"On a ___ un but à la dernière minute.",opts:["marqué","marque","marquer"],a:"marqué",
+ hint:"« On a » is « avoir ». What form of the verb follows it to say what happened?",
+ hintFr:"« On a » est « avoir ». Quelle forme du verbe suit pour dire ce qui s'est passé ?",
+ say:"On a marqué un but à la dernière minute.",en:"We scored a goal in the last minute.",
+ ruleFr:"Passé composé : avoir + participe passé. On a marqué, on a gagné.",
+ ruleEn:"Passé composé: avoir + past participle. We scored, we won."},
+{id:"mai8",place:"mairie",lvl:1,type:"type",q:"Vous devez ___ ce papier.",answers:["signer"],
+ hint:"« Vous devez » is followed by the verb in its dictionary form.",
+ hintFr:"« Vous devez » est suivi du verbe à la forme du dictionnaire.",
+ say:"Vous devez signer ce papier.",en:"You have to sign this paper.",
+ ruleFr:"Devoir + infinitif : vous devez signer, je dois venir.",
+ ruleEn:"Devoir + infinitive: you have to sign, I have to come."}
 ];
-/* ---------- town ---------- */
-function renderTown(){
- const el=$('#plots');
- el.innerHTML=BUILDINGS.map(b=>{
-  const built=S.built.includes(b.id);
-  if(built)return `<button class="plot built" data-id="${b.id}" aria-label="${b.fr}">${art(b.id)}</button>`;
-  const can=S.mots>=b.cost;
-  return `<button class="plot empty ${can?'can':''}" data-id="${b.id}" aria-label="${b.fr}, ${b.cost} mots">
-    <span class="ghost">${art(b.id)}</span>
-    <span class="cost">${can?'<span class="plus">+</span>':''}<b>${b.cost}</b><small>mots</small></span>
-  </button>`;
- }).join('');
- el.querySelectorAll('.plot').forEach(p=>p.onclick=()=>tapPlot(p.dataset.id));
- $('#townNote').textContent = S.built.length===BUILDINGS.length
-   ? "Ta ville est complète. Maintenant, fais-la vivre : cinq phrases par jour."
-   : `${S.built.length} bâtiment${S.built.length>1?'s':''} sur 12 · chaque bâtiment ajoute un bonus de mots`;
+
+/* ================= state ================= */
+const KEY='batir.v1';
+const DEFAULT={name:'',mots:12,correct:0,earned:0,built:['maison'],streak:0,last:null,seen:{},voice:true,sessions:0};
+let S=Object.assign({},DEFAULT);
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
+if(!Array.isArray(S.built)||!S.built.length)S.built=['maison'];
+if(!S.seen||typeof S.seen!=='object')S.seen={};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function level(){return S.correct<80?1:(S.correct<200?2:3);}
+const LEVEL_NAME={1:'A1',2:'A2',3:'B1'};
+function perk(){return Math.floor(S.built.length/3);}
+function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function yesterday(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2019]/g,"'").replace(/[.,!?;:\u00ab\u00bb"]/g,'').replace(/\s+/g,' ').trim();}
+
+/* ================= places ================= */
+const BPLACE={maison:'logement',jardin:'jardin',boulangerie:'boulangerie',marche:'marche',cafe:'cafe',ecole:'ecole',
+ atelier:'travail',bibliotheque:'bibliotheque',clinique:'sante',stade:'stade',mairie:'mairie',ambassade:'canada'};
+const INTRO={
+ logement:'Le propriétaire passe ce matin : le bail est sur la table.',
+ jardin:'La voisine arrose, le chat dort entre les tomates.',
+ boulangerie:'Ça sent le pain chaud. Trois personnes devant toi.',
+ marche:'Une vendeuse t’attend derrière son étal.',
+ cafe:'Le serveur essuie une table et vient vers toi.',
+ ecole:'La maîtresse sort de classe, des parents attendent.',
+ travail:'Ton collègue t’écrit avant la réunion.',
+ bibliotheque:'La bibliothécaire range des livres en silence.',
+ sante:'La salle d’attente est presque vide.',
+ stade:'Samedi, le quartier joue sur le terrain.',
+ mairie:'Un guichet, un numéro, des papiers à remplir.',
+ canada:'Un agent ouvre ton dossier.'};
+function placeOf(b){return BPLACE[b.id]||b.id;}
+
+/* ================= layout ================= */
+const W=720,H=1800;
+const ROWS=[1600,1330,1060,790,520,250];
+const LAYOUT=[
+ {id:'maison',x:165,r:0},{id:'jardin',x:555,r:0},
+ {id:'boulangerie',x:165,r:1},{id:'marche',x:555,r:1},
+ {id:'cafe',x:165,r:2},{id:'ecole',x:555,r:2},
+ {id:'atelier',x:165,r:3},{id:'bibliotheque',x:555,r:3},
+ {id:'clinique',x:165,r:4},{id:'stade',x:555,r:4},
+ {id:'mairie',x:165,r:5},{id:'ambassade',x:555,r:5}];
+LAYOUT.forEach(p=>{p.y=ROWS[p.r];p.door={x:p.x,y:p.y+14};});
+const START={x:360,y:1700};
+
+/* ================= audio ================= */
+const A={voices:[],spoken:false,ok:null,warned:false,tried:0,ac:null};
+const SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
+function loadVoices(){try{A.voices=window.speechSynthesis?speechSynthesis.getVoices()||[]:[];}catch(e){A.voices=[];}}
+if(window.speechSynthesis){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices;speechSynthesis.addEventListener('voiceschanged',loadVoices);}catch(e){}}
+function frVoice(){
+ let list=A.voices&&A.voices.length?A.voices:(window.speechSynthesis?speechSynthesis.getVoices()||[]:[]);
+ const fr=list.filter(v=>/^fr/i.test(v.lang||''));
+ return fr.find(v=>/fr[-_]FR/i.test(v.lang))||fr.find(v=>/fr[-_]CA/i.test(v.lang))||fr[0]||null;
 }
-function tapPlot(id){
- const b=BUILDINGS.find(x=>x.id===id);
- if(S.built.includes(id)){toast(`${b.fr} · ${b.en}`);return;}
- openSheet(`<h3>${b.fr}</h3><p>${b.en} — ${b.desc}</p>
-  <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px">
-    <div style="width:74px;height:74px;flex:none">${art(b.id)}</div>
-    <div style="font-size:15px"><b>${b.cost} mots</b><br><span style="color:var(--ink-soft);font-size:13px">Tu as ${S.mots} mots</span></div>
-  </div>
-  <button class="btn primary" id="doBuild" style="width:100%" ${S.mots<b.cost?'disabled':''}>
-    ${S.mots<b.cost?'Encore '+ (b.cost-S.mots) +' mots':'Construire'}</button>
-  <button class="btn ghost" id="cancelBuild" style="width:100%;margin-top:8px">Plus tard</button>`);
- $('#cancelBuild').onclick=closeSheet;
- const btn=$('#doBuild');
- if(btn&&!btn.disabled)btn.onclick=()=>{
-  S.mots-=b.cost;S.built.push(b.id);save();closeSheet();header();renderTown();
-  toast(`${b.fr} est construite !`);
-  if(id==='ambassade')setTimeout(()=>toast("La route vers le Canada est ouverte 🍁"),2400);
- };
+function unlock(){
+ try{if(!A.ac){const C=window.AudioContext||window.webkitAudioContext;if(C)A.ac=new C();}if(A.ac&&A.ac.state==='suspended')A.ac.resume();}catch(e){}
+ try{const a=new Audio();a.setAttribute('playsinline','');a.src=SILENT;a.volume=.01;const p=a.play();if(p&&p.catch)p.catch(function(){});}catch(e){}
+ try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='fr-FR';speechSynthesis.speak(u);}}catch(e){}
+ loadVoices();
 }
+document.addEventListener('pointerdown',unlock,{once:true});
+document.addEventListener('keydown',unlock,{once:true});
+
+function chime(good){
+ try{
+  if(!A.ac)return;
+  const t=A.ac.currentTime;
+  const notes=good?[660,880]:[300,220];
+  notes.forEach((f,k)=>{
+   const o=A.ac.createOscillator(),g=A.ac.createGain();
+   o.type='sine';o.frequency.value=f;
+   g.gain.setValueAtTime(0.0001,t+k*0.09);
+   g.gain.exponentialRampToValueAtTime(0.09,t+k*0.09+0.02);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+k*0.09+0.22);
+   o.connect(g);g.connect(A.ac.destination);o.start(t+k*0.09);o.stop(t+k*0.09+0.26);
+  });
+ }catch(e){}
+}
+
+function speak(text,force){
+ if(!S.voice){if(force)toast('Voix désactivée · active-la dans Progrès');return;}
+ if(!window.speechSynthesis){showVNote('no-api');return;}
+ let started=false;
+ try{
+  loadVoices();
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='fr-FR';u.rate=.92;u.pitch=1;u.volume=1;
+  const v=frVoice();if(v){u.voice=v;u.lang=v.lang||'fr-FR';}
+  u.onstart=function(){started=true;A.spoken=true;A.ok=true;A.fails=0;A.tried=0;hideVNote();voiceStatus();};
+  u.onerror=function(e){if(!started)failVoice((e&&e.error)||'error',text,force);};
+  speechSynthesis.speak(u);
+  setTimeout(function(){if(!started)failVoice('silent',text,force);},1700);
+ }catch(e){failVoice('error',text,force);}
+}
+function failVoice(kind,text,force){
+ if(kind==='interrupted'||kind==='canceled')return;
+ A.ok=false;
+ if(kind==='silent'&&A.tried<1&&text){A.tried++;setTimeout(function(){retrySpeak(text);},170);return;}
+ A.fails=(A.fails||0)+1;
+ voiceStatus();
+ if(force||A.fails>=2)showVNote(A.voices&&A.voices.length?'silent':'no-voices');
+}
+function retrySpeak(text){
+ try{
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='fr-FR';u.rate=.9;u.volume=1;
+  const v=frVoice();if(v){u.voice=v;u.lang=v.lang||'fr-FR';}
+  u.onstart=function(){A.spoken=true;A.ok=true;A.fails=0;hideVNote();voiceStatus();};
+  u.onerror=function(){A.ok=false;A.fails=(A.fails||0)+1;voiceStatus();if(A.fails>=2)showVNote(A.voices&&A.voices.length?'silent':'no-voices');};
+  speechSynthesis.speak(u);
+ }catch(e){}
+}
+function voiceStatus(){
+ const el=document.getElementById('vStatus');
+ if(!el)return;
+ if(!window.speechSynthesis){el.textContent='Ce navigateur ne sait pas lire à voix haute : ouvre le lien dans Safari.';return;}
+ const v=frVoice();
+ if(!v){el.textContent='Pas encore de voix française détectée sur cet appareil.';return;}
+ el.textContent='Voix : '+v.name+' ('+v.lang+')'+(A.ok===false?' · le son ne démarre pas':'');
+}
+function showVNote(reason){
+ const n=document.getElementById('vnote'),why=document.getElementById('vWhy');
+ if(!n)return;
+ if(reason==='no-api'){why.textContent='Ce navigateur ne sait pas lire à voix haute. Ouvre le lien dans Safari : bouton Partager, puis « Ouvrir dans Safari ».';}
+ else if(reason==='no-voices'){why.textContent='Le navigateur ne trouve pas de voix française. Sur iPhone : Réglages > Accessibilité > Contenu énoncé > Voix > Français. Vérifie aussi le bouton silencieux sur le côté et le volume.';}
+ else{why.textContent='Le son ne démarre pas. Sur iPhone, le petit bouton sur le côté coupe le son du navigateur : mets-le sur sonner et monte le volume. Si tu es dans WhatsApp, ouvre le lien dans Safari.';}
+ n.classList.add('on');
+}
+function hideVNote(){const n=document.getElementById('vnote');if(n)n.classList.remove('on');}
+
+/* ================= ui ================= */
+const $=s=>document.querySelector(s);
+function go(id){
+ document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('active',e.id===id));
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.go===id));
+ if(id==='s-town'){requestAnimationFrame(resize);}
+ window.scrollTo({top:0,behavior:'instant'});
+}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2300);}
+function header(){$('#streakN').textContent=S.streak;$('#motsN').textContent=S.mots;}
 function openSheet(html){$('#sheetInner').innerHTML=html;$('#sheet').classList.add('on');}
 function closeSheet(){$('#sheet').classList.remove('on');}
-$('#sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet();};
 
-/* ---------- places ---------- */
-function renderPlaces(){
- const lv=level();
- $('#places').innerHTML=PLACES.map(p=>{
-  const total=ITEMS.filter(i=>i.place===p.id&&i.lvl<=lv).length;
-  const done=ITEMS.filter(i=>i.place===p.id&&i.lvl<=lv&&S.seen[i.id]).length;
-  return `<button class="place" data-place="${p.id}">
-    <div class="av"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#8f3d22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICON[p.av]}</svg></div>
-    <div class="t"><b>${p.fr}</b><span>${p.en} · ${done}/${total} phrases à ton niveau</span></div>
-    <div class="go">›</div></button>`;
+/* ================= town render ================= */
+function groundSVG(){
+ let s='<defs><pattern id="grass" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="#cfe0a8"/><circle cx="6" cy="8" r="1.3" fill="#c3d69b"/><circle cx="18" cy="19" r="1.1" fill="#c3d69b"/><path d="M13 4 q1 3 0 5" stroke="#c3d69b" stroke-width="1.2" fill="none"/></pattern>'+
+ '<linearGradient id="rd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e6d5b0"/><stop offset=".5" stop-color="#f0e3c6"/><stop offset="1" stop-color="#e6d5b0"/></linearGradient></defs>';
+ s+='<rect width="'+W+'" height="'+H+'" fill="url(#grass)"/>';
+ s+='<rect x="300" y="40" width="120" height="'+(H-80)+'" fill="url(#rd)"/>';
+ s+='<path d="M360 60 V'+(H-60)+'" stroke="#d8c39a" stroke-width="3" stroke-dasharray="14 18" fill="none"/>';
+ LAYOUT.forEach(function(p){
+  s+='<rect x="'+(p.x-120)+'" y="'+(p.y-8)+'" width="240" height="66" rx="16" fill="#efe3c7"/>';
+  if(p.x<360)s+='<rect x="'+(p.x+120)+'" y="'+(p.y+16)+'" width="'+(300-(p.x+120))+'" height="26" fill="#efe3c7"/>';
+  else s+='<rect x="420" y="'+(p.y+16)+'" width="'+(p.x-120-420)+'" height="26" fill="#efe3c7"/>';
+ });
+ // street lamps
+ [1560,1280,1000,720,440].forEach(function(y,k){
+  var lx=k%2?292:428;
+  s+='<g><circle cx="'+lx+'" cy="'+(y+34)+'" r="26" fill="rgba(255,220,140,.22)"/>'+
+     '<rect x="'+(lx-2)+'" y="'+(y+10)+'" width="4" height="34" rx="2" fill="#8a7a62"/>'+
+     '<circle cx="'+lx+'" cy="'+(y+8)+'" r="6" fill="#f6e3a8" stroke="#b9a67f" stroke-width="1.5"/></g>';
+ });
+ // benches
+ [[250,1450],[470,1170],[250,890],[470,610]].forEach(function(b){
+  s+='<g><rect x="'+(b[0]-20)+'" y="'+b[1]+'" width="40" height="7" rx="3" fill="#a9743c"/>'+
+     '<rect x="'+(b[0]-20)+'" y="'+(b[1]-9)+'" width="40" height="6" rx="3" fill="#c08a4e"/>'+
+     '<rect x="'+(b[0]-17)+'" y="'+(b[1]+7)+'" width="4" height="7" fill="#8a7a62"/><rect x="'+(b[0]+13)+'" y="'+(b[1]+7)+'" width="4" height="7" fill="#8a7a62"/></g>';
+ });
+ // trees
+ var trees=[[58,1660],[664,1660],[58,1420],[664,1420],[58,1160],[664,1160],[58,900],[664,900],[58,640],[664,640],[58,380],[664,380],[58,120],[664,120]];
+ trees.forEach(function(t){
+  s+='<g><ellipse cx="'+t[0]+'" cy="'+(t[1]+4)+'" rx="20" ry="6" fill="rgba(60,80,40,.16)"/>'+
+     '<rect x="'+(t[0]-3)+'" y="'+(t[1]-26)+'" width="6" height="28" rx="2" fill="#8a6a3f"/>'+
+     '<circle cx="'+t[0]+'" cy="'+(t[1]-40)+'" r="21" fill="#7aa35c"/><circle cx="'+(t[0]-9)+'" cy="'+(t[1]-34)+'" r="14" fill="#8fb46b"/>'+
+     '<circle cx="'+(t[0]+9)+'" cy="'+(t[1]-46)+'" r="12" fill="#6c9450"/></g>';
+ });
+ // fountain in the middle of the street
+ s+='<g><ellipse cx="360" cy="912" rx="46" ry="20" fill="rgba(60,80,40,.12)"/>'+
+    '<ellipse cx="360" cy="904" rx="42" ry="18" fill="#cfd9d2"/><ellipse cx="360" cy="902" rx="33" ry="13" fill="#a8c6c9"/>'+
+    '<rect x="356" y="868" width="8" height="34" rx="3" fill="#cfd9d2"/><circle cx="360" cy="866" r="7" fill="#e8f0ef"/></g>';
+ // the cat by the garden, a dog by the market
+ s+='<g transform="translate(470,1400)"><ellipse cx="0" cy="10" rx="14" ry="4" fill="rgba(60,80,40,.14)"/>'+
+    '<ellipse cx="0" cy="0" rx="12" ry="7" fill="#b9a58c"/><circle cx="10" cy="-4" r="6" fill="#c4b199"/>'+
+    '<path d="M6 -9 l1 -5 l4 3z" fill="#c4b199"/><path d="M13 -9 l3 -4 l1 5z" fill="#c4b199"/>'+
+    '<path d="M-12 2 q-6 -4 -2 -8" stroke="#b9a58c" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>';
+ s+='<g transform="translate(262,900)"><ellipse cx="0" cy="10" rx="12" ry="4" fill="rgba(60,80,40,.14)"/>'+
+    '<ellipse cx="0" cy="0" rx="10" ry="6" fill="#8a6a4a"/><circle cx="9" cy="-3" r="5.5" fill="#9c7a56"/>'+
+    '<path d="M14 -6 l4 -3 l0 5z" fill="#9c7a56"/><path d="M-9 1 q-7 -2 -6 -7" stroke="#8a6a4a" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>';
+ // flowers
+ [[110,1560],[220,1560],[500,1560],[610,1560],[110,1280],[610,1280],[110,1000],[610,1000],[110,720],[610,720],[110,440],[610,440]].forEach(function(f){
+  s+='<circle cx="'+f[0]+'" cy="'+f[1]+'" r="4" fill="#e3a33c"/><circle cx="'+(f[0]+9)+'" cy="'+(f[1]+3)+'" r="3.4" fill="#c25b35"/>'+
+     '<circle cx="'+(f[0]-8)+'" cy="'+(f[1]+2)+'" r="3" fill="#fffaf0"/>';
+ });
+ // hedge around the town
+ s+='<g fill="#5f8a4d"><rect x="0" y="0" width="720" height="26" rx="0"/><rect x="0" y="0" width="26" height="1800"/>'+
+    '<rect x="694" y="0" width="26" height="1800"/><rect x="0" y="1774" width="720" height="26"/></g>'+
+    '<g fill="#6f9a5b"><circle cx="12" cy="12" r="14"/><circle cx="708" cy="12" r="14"/><circle cx="12" cy="1788" r="14"/><circle cx="708" cy="1788" r="14"/></g>';
+ // the town sign at the entrance
+ s+='<g transform="translate(360,1778)"><rect x="-2" y="-46" width="4" height="46" fill="#8a6a3f"/>'+
+    '<rect x="-56" y="-84" width="112" height="42" rx="8" fill="#fffaf0" stroke="#c25b35" stroke-width="3"/>'+
+    '<text x="0" y="-56" text-anchor="middle" font-family="Georgia,serif" font-size="18" letter-spacing="3" fill="#8f3d22">BÂTIR</text></g>';
+ return s;
+}
+function playerSVG(){
+ return '<svg viewBox="0 0 46 74">'+
+ '<ellipse cx="23" cy="71" rx="13" ry="3.4" fill="rgba(60,40,20,.22)"/>'+
+ '<rect x="15" y="50" width="7" height="19" rx="3.5" fill="#3a2a1c"/>'+
+ '<rect x="24" y="50" width="7" height="19" rx="3.5" fill="#3a2a1c"/>'+
+ '<rect x="12" y="28" width="22" height="26" rx="8" fill="#c25b35"/>'+
+ '<rect x="8" y="30" width="6" height="19" rx="3" fill="#c25b35"/>'+
+ '<rect x="32" y="30" width="6" height="19" rx="3" fill="#c25b35"/>'+
+ '<circle cx="23" cy="19" r="11" fill="#8a5a3b"/>'+
+ '<path d="M12 17 q11 -13 22 0 q-4 -6 -11 -6 q-7 0 -11 6z" fill="#241a13"/>'+
+ '<circle cx="19" cy="19" r="1.5" fill="#241a13"/><circle cx="27" cy="19" r="1.5" fill="#241a13"/>'+
+ '<path d="M20 24 q3 2 6 0" stroke="#5b3a24" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>';
+}
+function renderTown(){
+ const g=$('#ground');g.setAttribute('viewBox','0 0 '+W+' '+H);g.setAttribute('width',W);g.setAttribute('height',H);
+ g.innerHTML=groundSVG();
+ $('#world').style.width=W+'px';$('#world').style.height=H+'px';
+ $('#player').innerHTML=playerSVG();
+ const el=$('#plots2');
+ el.innerHTML=LAYOUT.map(function(p){
+  const b=BUILDINGS.find(function(x){return x.id===p.id;});
+  const built=S.built.indexOf(p.id)>=0;
+  const can=!built&&S.mots>=b.cost;
+  return '<div class="plot2 '+(built?'built':(can?'can unbuilt':'unbuilt'))+'" data-id="'+p.id+'" style="left:'+(p.x-120)+'px;top:'+(p.y-236)+'px">'+
+   '<div class="art2">'+art(p.id)+'</div>'+
+   (built?'':'<div class="frame"></div><div class="cost2">'+(can?'+':'')+b.cost+' mots</div>')+
+   (built?'<div class="tick">✓</div>':'')+
+   '<div class="lbl">'+b.fr+'</div></div>';
  }).join('');
- $('#places').querySelectorAll('.place').forEach(b=>b.onclick=()=>startSession(b.dataset.place));
+ const v=document.createElement('div');
+ v.id='vills';
+ v.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:3';
+ v.innerHTML=[
+  {x:330,y:1400,s:'#5b3a24',c:'#2f3e6b',d:'0s'},
+  {x:392,y:1150,s:'#c98d63',c:'#4f7a4b',d:'3s'},
+  {x:340,y:900,s:'#8a5a3b',c:'#e3a33c',d:'6s'},
+  {x:400,y:640,s:'#f0c9a4',c:'#8f3d22',d:'9s'},
+  {x:352,y:380,s:'#3f2a1c',c:'#2f3e6b',d:'12s'}
+ ].map(function(o){
+  return '<span class="vill" style="left:'+o.x+'px;top:'+o.y+'px;animation-delay:'+o.d+'">'+villagerSVG({skin:o.s,hair:'#241a13',cloth:o.c})+'</span>';
+ }).join('');
+ const old=document.getElementById('vills');if(old)old.remove();
+ $('#world').appendChild(v);
+}
+function refreshTown(){const el=$('#plots2');if(el)renderTown();}
+
+/* ================= movement ================= */
+let pos={x:START.x,y:START.y},target=null,cam={x:0,y:0},scale=1,stageW=390,stageH=700;
+let keys={},joy={on:false,x:0,y:0,id:null},walking=false,lastT=0,near=null;
+function blocked(x,y){
+ if(x<34||x>W-34||y<90||y>H-16)return true;
+ for(let i=0;i<LAYOUT.length;i++){const p=LAYOUT[i];
+  if(x>p.x-96&&x<p.x+96&&y>p.y-214&&y<p.y+6)return true;}
+ return false;
+}
+function moveTo(nx,ny){
+ if(!blocked(nx,pos.y))pos.x=nx;
+ if(!blocked(pos.x,ny))pos.y=ny;
+}
+function resize(){
+ const st=$('#stage');if(!st)return;
+ stageW=st.clientWidth;stageH=st.clientHeight;
+ scale=Math.max(.72,Math.min(1.12,stageW/400));
+ cam.x=clampCam(pos.x-stageW/scale/2,W-stageW/scale);
+ cam.y=clampCam(pos.y-stageH/scale/2,H-stageH/scale);
+ draw();
+}
+function clampCam(v,max){if(max<0)return max/2;return Math.max(0,Math.min(max,v));}
+function draw(){
+ const w=$('#world');
+ if(!w)return;
+ w.style.transform='translate3d('+(-cam.x*scale)+'px,'+(-cam.y*scale)+'px,0) scale('+scale+')';
+ const p=$('#player');
+ p.style.transform='translate3d('+(pos.x-23)+'px,'+(pos.y-71)+'px,0)';
+}
+function loop(t){
+ const dt=Math.min(.05,(t-lastT)/1000)||.016;lastT=t;
+ let dx=0,dy=0;
+ if(keys.left)dx-=1;if(keys.right)dx+=1;if(keys.up)dy-=1;if(keys.down)dy+=1;
+ if(joy.on){dx+=joy.x;dy+=joy.y;}
+ if(!dx&&!dy&&target){
+  const ddx=target.x-pos.x,ddy=target.y-pos.y,d=Math.hypot(ddx,ddy);
+  if(d<9){target=null;}else{dx=ddx/d;dy=ddy/d;}
+ }
+ const sp=215;
+ if(dx||dy){
+  const m=Math.hypot(dx,dy)||1;
+  moveTo(pos.x+dx/m*sp*dt,pos.y+dy/m*sp*dt);
+  walking=true;
+  if(Math.random()<.12)puff();
+ }else walking=false;
+ const pl=$('#player');
+ if(pl)pl.classList.toggle('walk',walking);
+ const viewW=stageW/scale,viewH=stageH/scale;
+ const tcx=clampCam(pos.x-viewW/2,W-viewW),tcy=clampCam(pos.y-viewH/2,H-viewH);
+ cam.x+=(tcx-cam.x)*.14;cam.y+=(tcy-cam.y)*.14;
+ draw();
+ updateNear();
+ requestAnimationFrame(loop);
+}
+function puff(){
+ const p=document.createElement('div');p.className='puff';
+ p.style.left=(pos.x-5+(Math.random()*10-5))+'px';p.style.top=(pos.y-6)+'px';
+ const w=$('#world');if(!w)return;w.appendChild(p);setTimeout(function(){p.remove();},720);
+}
+function updateNear(){
+ let best=null,bd=1e9;
+ LAYOUT.forEach(function(p){
+  const d=Math.hypot(p.door.x-pos.x,p.door.y-pos.y);
+  if(d<118&&d<bd){bd=d;best=p;}
+ });
+ if(best!==near){near=best;renderAction();}
+}
+function renderAction(){
+ const a=$('#action');
+ if(!near){a.classList.remove('on');return;}
+ const b=BUILDINGS.find(function(x){return x.id===near.id;});
+ const built=S.built.indexOf(near.id)>=0;
+ const lv=level();
+ const items=ITEMS.filter(function(i){return i.place===placeOf(b)&&i.lvl<=lv;});
+ const done=items.filter(function(i){return S.seen[i.id];}).length;
+ $('#aName').textContent=b.fr;
+ $('#aSub').textContent=built
+  ? (items.length?done+' / '+items.length+' phrases faites ici':'Cinq phrases, trois minutes')
+  : (S.mots>=b.cost?'Chantier · '+b.cost+' mots · tu en as '+S.mots:'Chantier · encore '+(b.cost-S.mots)+' mots');
+ $('#aGo').textContent=built?'Entrer':'Pratiquer';
+ $('#aGo').onclick=function(){startSession(placeOf(b));};
+ const bb=$('#aBuild');
+ if(!built&&S.mots>=b.cost){bb.style.display='';bb.textContent='Construire';bb.onclick=function(){build(b);};}
+ else bb.style.display='none';
+ a.classList.add('on');
+}
+function build(b){
+ if(S.mots<b.cost)return;
+ S.mots-=b.cost;S.built.push(b.id);save();header();refreshTown();renderAction();renderProgress();
+ toast(b.fr+' est construite !');
+ chime(true);
+ if(b.id==='ambassade')setTimeout(function(){toast('La route vers le Canada est ouverte');},2400);
 }
 
-/* ---------- session ---------- */
+/* ================= input ================= */
+(function(){
+ const stage=$('#stage'),joyEl=$('#joy'),knob=joyEl.querySelector('.knob');
+ let jid=null;
+ function jpos(e){
+  const r=joyEl.getBoundingClientRect();
+  const cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=e.clientX-cx,dy=e.clientY-cy;
+  const max=r.width/2-14,m=Math.hypot(dx,dy);
+  if(m>max){dx=dx/m*max;dy=dy/m*max;}
+  knob.style.transform='translate('+dx+'px,'+dy+'px)';
+  joy.x=dx/max;joy.y=dy/max;joy.on=true;
+ }
+ joyEl.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();jid=e.pointerId;joyEl.setPointerCapture(e.pointerId);jpos(e);target=null;});
+ joyEl.addEventListener('pointermove',function(e){if(jid===e.pointerId)jpos(e);});
+ function end(e){if(jid!==e.pointerId)return;jid=null;joy.on=false;joy.x=0;joy.y=0;knob.style.transform='translate(0,0)';}
+ joyEl.addEventListener('pointerup',end);joyEl.addEventListener('pointercancel',end);
+ stage.addEventListener('pointerdown',function(e){
+  if(e.target.closest('#joy,#action,#planBtn,#vnote'))return;
+  const r=stage.getBoundingClientRect();
+  const wx=(e.clientX-r.left)/scale+cam.x,wy=(e.clientY-r.top)/scale+cam.y;
+  let tx=wx,ty=wy;
+  for(let i=0;i<LAYOUT.length;i++){const p=LAYOUT[i];
+   if(wx>p.x-120&&wx<p.x+120&&wy>p.y-240&&wy<p.y+34){tx=p.door.x;ty=p.door.y+18;break;}}
+  target={x:Math.max(40,Math.min(W-40,tx)),y:Math.max(100,Math.min(H-24,ty))};
+  const h=$('#hintWalk');if(h)h.classList.add('gone');
+ });
+ document.addEventListener('keydown',function(e){
+  const k=e.key.toLowerCase();
+  if(k==='arrowleft'||k==='a')keys.left=1;
+  if(k==='arrowright'||k==='d')keys.right=1;
+  if(k==='arrowup'||k==='w')keys.up=1;
+  if(k==='arrowdown'||k==='s')keys.down=1;
+  if((k==='enter'||k===' ')&&near&&document.getElementById('s-town').classList.contains('active')){e.preventDefault();$('#aGo').click();}
+ });
+ document.addEventListener('keyup',function(e){
+  const k=e.key.toLowerCase();
+  if(k==='arrowleft'||k==='a')keys.left=0;
+  if(k==='arrowright'||k==='d')keys.right=0;
+  if(k==='arrowup'||k==='w')keys.up=0;
+  if(k==='arrowdown'||k==='s')keys.down=0;
+ });
+ window.addEventListener('resize',resize);
+ window.addEventListener('orientationchange',function(){setTimeout(resize,250);});
+})();
+
+/* ================= sessions ================= */
 let sess=null;
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function pick(place,n){
  const lv=level();
- const p=ITEMS.filter(i=>(place==='mix'||i.place===place)&&i.lvl<=lv);
- const unseen=shuffle(p.filter(i=>!S.seen[i.id]).slice());
- const seen=shuffle(p.filter(i=>S.seen[i.id]).slice());
- return unseen.slice(0,n).concat(seen.slice(0,Math.max(0,n-unseen.length)));
+ const inPlace=function(i){return place==='mix'||i.place===place;};
+ const p=ITEMS.filter(function(i){return inPlace(i)&&i.lvl<=lv;});
+ const unseen=shuffle(p.filter(function(i){return !S.seen[i.id];}).slice());
+ const seen=shuffle(p.filter(function(i){return S.seen[i.id];}).slice());
+ let out=unseen.slice(0,n).concat(seen.slice(0,Math.max(0,n-unseen.length)));
+ if(out.length<n){
+  const higher=shuffle(ITEMS.filter(function(i){return inPlace(i)&&i.lvl>lv;}).slice());
+  out=out.concat(higher.slice(0,n-out.length));
+ }
+ return out;
+}
+function placeName(id){
+ if(id==='mix')return 'Défi du jour';
+ const b=BUILDINGS.find(function(x){return placeOf(x)===id;});
+ return b?b.fr:'';
 }
 function startSession(place){
  const items=pick(place,5);
  if(!items.length){toast('Rien à pratiquer ici pour le moment.');return;}
- sess={place,items,i:0,correct:0,gained:0,done:false};
+ sess={place:place,items:items,i:0,correct:0,gained:0};
  go('s-play');renderQ();
 }
-function placeName(id){if(id==='mix')return 'Défi du jour';const p=PLACES.find(x=>x.id===id);return p?p.fr:'';}
 function renderQ(){
  const it=sess.items[sess.i];
- $('#pbar').innerHTML=sess.items.map((_,k)=>`<i class="${k<=sess.i?'on':''}"></i>`).join('');
- const pl=PLACES.find(x=>x.id===sess.place);
- $('#sceneLine').innerHTML=`<div class="av"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8f3d22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICON[sess.place==='mix'?'mix':pl.av]}</svg></div>
-   <div><b>${placeName(sess.place)}</b><span>${pl?pl.intro:'Cinq phrases, un peu partout en ville.'}</span></div>`;
- const body = it.type==='choice'
-  ? it.opts.map((o,k)=>`<button class="opt" data-opt="${k}">${o}</button>`).join('')
-  : `<input type="text" id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…">`;
- $('#qcard').innerHTML=`
-  <div class="qmeta"><span>${placeName(sess.place)}</span><span>${sess.i+1} / ${sess.items.length}</span></div>
-  <p class="prompt">${it.q.replace('___','<span class="gap">___</span>')}</p>
-  <p class="gl">Complète la phrase · complete the sentence</p>
-  ${body}
-  <div class="row" style="margin-top:12px">
-    <button class="btn ghost small" id="listen" style="flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" style="vertical-align:-2px"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 010 8" stroke-linecap="round"/></svg> Écouter</button>
-    <button class="btn ghost small" id="hintBtn" style="flex:none">Indice</button>
-    <button class="btn primary small" id="check">Vérifier</button>
-  </div>
-  <div id="fb"></div>`;
- $('#listen').onclick=()=>speak(it.say);
- $('#hintBtn').onclick=()=>{
+ $('#pbar').innerHTML=sess.items.map(function(_,k){return '<i class="'+(k<=sess.i?'on':'')+'"></i>';}).join('');
+ const b=BUILDINGS.find(function(x){return placeOf(x)===sess.place;});
+ $('#sceneLine').innerHTML=
+  '<div class="placeart">'+(b?art(b.id):'')+'</div>'+
+  '<div><b>'+placeName(sess.place)+'</b><span>'+(INTRO[sess.place]||'Cinq phrases, un peu partout en ville.')+'</span></div>';
+ const body=it.type==='choice'
+  ? it.opts.map(function(o,k){return '<button class="opt" data-opt="'+k+'">'+o+'</button>';}).join('')
+  : '<input type="text" id="ans" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Ta réponse…">';
+ $('#qcard').innerHTML=
+  '<div class="qmeta"><span>'+placeName(sess.place)+'</span><span>'+(sess.i+1)+' / '+sess.items.length+'</span></div>'+
+  '<p class="prompt">'+it.q.replace('___','<span class="gap">___</span>')+'</p>'+
+  '<p class="gl">Complète la phrase · complete the sentence</p>'+body+
+  '<div class="row" style="margin-top:12px">'+
+   '<button class="spk" id="listen" style="flex:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 010 8" stroke-linecap="round"/></svg> Écouter</button>'+
+   '<button class="btn ghost small" id="hintBtn" style="flex:none">Indice</button>'+
+   '<button class="btn primary small" id="check">Vérifier</button></div>'+
+  '<div id="fb"></div>';
+ $('#listen').onclick=function(){unlock();speak(it.q.replace('___','euh'),true);};
+ $('#hintBtn').onclick=function(){
   const f=$('#fb');
   if(f.dataset.hint)return;
   f.dataset.hint='1';
-  f.innerHTML=`<div class="hintbox"><b>Indice.</b> ${it.hint}<br><span style="color:#7a6650">${it.hintFr}</span></div>`;
+  f.innerHTML='<div class="hintbox"><b>Indice.</b> '+it.hint+'<br><span style="color:#7a6650">'+it.hintFr+'</span></div>';
  };
  let sel=null;
- $('#qcard').querySelectorAll('.opt').forEach(o=>o.onclick=()=>{
-  $('#qcard').querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
-  o.classList.add('sel');sel=+o.dataset.opt;
+ $('#qcard').querySelectorAll('.opt').forEach(function(o){
+  o.onclick=function(){
+   $('#qcard').querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel');});
+   o.classList.add('sel');sel=+o.dataset.opt;
+  };
  });
- $('#check').onclick=()=>{
-  const it2=it;
+ $('#check').onclick=function(){
   let ok=false,given='';
-  if(it2.type==='choice'){
+  if(it.type==='choice'){
    if(sel===null){toast('Choisis une réponse');return;}
-   given=it2.opts[sel];ok=(given===it2.a);
+   given=it.opts[sel];ok=(given===it.a);
   }else{
    const v=($('#ans').value||'').trim();
    if(!v){toast('Écris ta réponse');return;}
-   given=v;ok=it2.answers.some(a=>norm(a)===norm(v));
+   given=v;ok=it.answers.some(function(a){return norm(a)===norm(v);});
   }
-  answer(it2,ok,given);
+  answer(it,ok,given);
  };
  const inp=$('#ans');
- if(inp){inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#check').click();}};}
+ if(inp){inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('#check').click();}};}
 }
 function answer(it,ok,given){
- const gain = ok ? ((S.seen[it.id]?3:6)+perk()) : 0;
+ const gain=ok?((S.seen[it.id]?3:6)+perk()):0;
  if(ok){S.mots+=gain;S.earned+=gain;S.correct+=1;sess.correct+=1;sess.gained+=gain;}
- if(!S.seen[it.id]){S.seen[it.id]=1;}
+ if(!S.seen[it.id])S.seen[it.id]=1;
  save();header();
- const correctTxt = it.type==='choice'?it.a:it.answers[0];
- $('#qcard').querySelectorAll('.opt').forEach(o=>{
+ const correctTxt=it.type==='choice'?it.a:it.answers[0];
+ $('#qcard').querySelectorAll('.opt').forEach(function(o){
   o.disabled=true;
   if(o.textContent===it.a)o.classList.add('correct');
   else if(o.classList.contains('sel'))o.classList.add('wrong');
  });
  const inp=$('#ans');if(inp)inp.disabled=true;
  $('#check').disabled=true;
- $('#fb').innerHTML=`
-  <div class="fb ${ok?'ok':'no'}">
-    <div class="head">${ok?'✓ Exact':'✗ Pas tout à fait'}${ok?`<span style="margin-left:auto;color:var(--green);font-size:13px">+${gain} mots</span>`:''}</div>
-    <div class="ans">${it.say}</div>
-    <div class="en">${it.en}${ok?'':` · la réponse : <b>${correctTxt}</b>`}</div>
-    <div class="rule"><div class="lab">La règle · the rule</div>
-      <div class="fr">${it.ruleFr}</div>
-      <div class="ren">${it.ruleEn}</div></div>
-  </div>
-  <div class="row" style="margin-top:10px"><button class="btn primary" id="next" style="width:100%">${sess.i+1<sess.items.length?'Suivant':'Voir le résultat'}</button></div>`;
- $('#next').onclick=()=>{
+ $('#fb').innerHTML=
+  '<div class="fb '+(ok?'ok':'no')+'">'+
+   '<div class="head">'+(ok?'✓ Exact':'✗ Pas tout à fait')+(ok?'<span style="margin-left:auto;color:var(--green);font-size:13px">+'+gain+' mots</span>':'')+'</div>'+
+   '<div class="ans">'+it.say+'</div>'+
+   '<div class="en">'+it.en+(ok?'':' · la réponse : <b>'+correctTxt+'</b>')+'</div>'+
+   '<div class="rule"><div class="lab">La règle · the rule</div><div class="fr">'+it.ruleFr+'</div><div class="ren">'+it.ruleEn+'</div></div>'+
+   '<button class="spk" id="listen2" style="margin-top:10px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 8a5 5 0 010 8" stroke-linecap="round"/></svg> Réécouter</button>'+
+  '</div>'+
+  '<div class="row" style="margin-top:10px"><button class="btn primary" id="next" style="width:100%">'+(sess.i+1<sess.items.length?'Suivant':'Voir le résultat')+'</button></div>';
+ $('#listen2').onclick=function(){unlock();speak(it.say,true);};
+ speak(it.say);
+ chime(ok);
+ $('#next').onclick=function(){
   if(sess.i+1<sess.items.length){sess.i++;renderQ();}
   else endSession();
  };
@@ -866,102 +1622,135 @@ function endSession(){
  const firstToday=S.last!==today();
  let bonus=4;if(firstToday)bonus+=10;
  S.mots+=bonus;S.earned+=bonus;sess.gained+=bonus;
- if(firstToday){S.streak = (S.last===yesterday()?S.streak+1:1);S.last=today();}
+ if(firstToday){S.streak=(S.last===yesterday()?S.streak+1:1);S.last=today();}
  S.sessions+=1;save();header();
  $('#rBig').textContent='+'+sess.gained;
  $('#rCorrect').textContent=sess.correct;
  $('#rTotal').textContent=sess.items.length;
  $('#rStreak').textContent=S.streak;
- const lines=[
-  "Cinq phrases de plus, et ta ville grandit.",
-  "Tu viens de vivre un peu en français.",
-  "Chaque jour compte. Reviens demain.",
-  "Ta vie en français se construit phrase par phrase."
- ];
+ const lines=["Cinq phrases de plus, et ta ville grandit.","Tu viens de vivre un peu en français.","Chaque jour compte. Reviens demain.","Ta vie en français se construit phrase par phrase."];
  $('#rLine').textContent=lines[Math.floor(Math.random()*lines.length)];
- const nb=BUILDINGS.find(b=>!S.built.includes(b.id));
+ const nb=BUILDINGS.find(function(b){return S.built.indexOf(b.id)<0;});
  if(nb){
   const pct=Math.min(100,Math.round(S.mots/nb.cost*100));
-  $('#rNext').innerHTML=`<div class="card" style="padding:14px">
-    <div style="display:flex;gap:10px;align-items:center">
-      <div style="width:46px;height:46px;flex:none">${art(nb.id)}</div>
-      <div style="flex:1">
-        <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)">Prochain bâtiment</div>
-        <b style="font-size:16px">${nb.fr}</b>
-      </div>
-      <div style="font-size:13px;color:${S.mots>=nb.cost?'var(--green)':'var(--ink-soft)'};text-align:right;font-weight:${S.mots>=nb.cost?'700':'400'}">${S.mots>=nb.cost?'Prêt à<br>construire':S.mots+' / '+nb.cost+'<br>mots'}</div>
-    </div>
-    <div class="bar" style="margin:10px 0 0"><i style="width:${pct}%"></i></div>
-  </div>`;
- } else { $('#rNext').innerHTML=''; }
- go('s-result');renderTown();renderPlaces();renderProgress();
+  $('#rNext').innerHTML='<div class="card" style="padding:14px"><div style="display:flex;gap:10px;align-items:center">'+
+   '<div style="width:46px;height:46px;flex:none">'+art(nb.id)+'</div>'+
+   '<div style="flex:1"><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)">Prochain bâtiment</div>'+
+   '<b style="font-size:16px">'+nb.fr+'</b></div>'+
+   '<div style="font-size:13px;color:'+(S.mots>=nb.cost?'var(--green)':'var(--ink-soft)')+';text-align:right;font-weight:'+(S.mots>=nb.cost?'700':'400')+'">'+(S.mots>=nb.cost?'Prêt à<br>construire':S.mots+' / '+nb.cost+'<br>mots')+'</div>'+
+   '</div><div class="bar" style="margin:10px 0 0"><i style="width:'+pct+'%"></i></div></div>';
+ }else{$('#rNext').innerHTML='';}
+ go('s-result');refreshTown();renderProgress();
 }
 
-/* ---------- progress ---------- */
+/* ================= progress ================= */
 function renderProgress(){
  const lv=level();
- $('#pName').textContent=S.name?`Bonjour ${S.name}. Voici où tu en es.`:'Voici où tu en es.';
+ $('#pName').textContent=S.name?'Bonjour '+S.name+'. Voici où tu en es.':'Voici où tu en es.';
  $('#pLevel').textContent=LEVEL_NAME[lv];
  const marks=[0,80,200];
  if(lv<3){
   const from=marks[lv-1],to=marks[lv];
   const pct=Math.max(0,Math.min(100,Math.round((S.correct-from)/(to-from)*100)));
   $('#pBar').style.width=pct+'%';
-  $('#pNext').textContent=`${to-S.correct} bonnes réponses → ${LEVEL_NAME[lv+1]}`;
- }else{
-  $('#pBar').style.width='100%';
-  $('#pNext').textContent='Niveau le plus haut du jeu';
- }
+  $('#pNext').textContent=(to-S.correct)+' bonnes réponses → '+LEVEL_NAME[lv+1];
+ }else{$('#pBar').style.width='100%';$('#pNext').textContent='Niveau le plus haut du jeu';}
  $('#pCorrect').textContent=S.correct;
- $('#pBuilt').textContent=`${S.built.length} / ${BUILDINGS.length}`;
+ $('#pBuilt').textContent=S.built.length+' / '+BUILDINGS.length;
  $('#pEarned').textContent=S.earned;
- $('#pPerk').textContent=`+${perk()} par phrase`;
+ $('#pPerk').textContent='+'+perk()+' par phrase';
  $('#pNclc').textContent=LEVEL_NAME[lv];
  $('#pNameVal').textContent=S.name||'—';
  $('#pVoice').textContent=S.voice?'activée':'désactivée';
  $('#pUrl').textContent=(location.host+location.pathname).replace(/\/$/,'');
+ voiceStatus();
 }
 
-/* ---------- wire ---------- */
-$('#playDaily').onclick=()=>startSession('mix');
-$('#choosePlace').onclick=()=>go('s-choose');
-$('#rBack').onclick=()=>go('s-town');
-$('#rAgain').onclick=()=>startSession(sess?sess.place:'mix');
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>go(t.dataset.go));
-$('#editName').onclick=()=>{
+/* ================= plan sheet ================= */
+function openPlan(){
+ const lv=level();
+ const rows=LAYOUT.map(function(p){
+  const b=BUILDINGS.find(function(x){return x.id===p.id;});
+  const built=S.built.indexOf(p.id)>=0;
+  const items=ITEMS.filter(function(i){return i.place===placeOf(b)&&i.lvl<=lv;});
+  const done=items.filter(function(i){return S.seen[i.id];}).length;
+  return '<div class="prow" data-id="'+p.id+'">'+
+   '<div class="pico">'+art(p.id)+'</div>'+
+   '<div class="pt"><b>'+b.fr+'</b><span>'+(built?done+' / '+items.length+' phrases':'Chantier · '+b.cost+' mots')+'</span></div>'+
+   '<button class="pbtn '+(built?'on':'')+'" data-act="'+(built?'go':'walk')+'" data-id="'+p.id+'">'+(built?'Entrer':'Y aller')+'</button></div>';
+ }).join('');
+ openSheet('<h3 class="serif">Le plan de la ville</h3><p>Marche jusqu’au bâtiment, ou touche pour t’y rendre.</p>'+
+  '<button class="btn primary" id="dailyMix" style="width:100%;margin-bottom:12px">Défi du jour · cinq phrases</button>'+
+  '<div class="planlist">'+rows+'</div>'+
+  '<button class="btn ghost" id="closePlan" style="width:100%;margin-top:12px">Fermer</button>');
+ $('#closePlan').onclick=closeSheet;
+ $('#dailyMix').onclick=function(){closeSheet();startSession('mix');};
+ $('#sheetInner').querySelectorAll('.pbtn').forEach(function(btn){
+  btn.onclick=function(){
+   const id=btn.dataset.id;
+   const b=BUILDINGS.find(function(x){return x.id===id;});
+   if(btn.dataset.act==='go'){closeSheet();startSession(placeOf(b));return;}
+   closeSheet();
+   const p=LAYOUT.find(function(x){return x.id===id;});
+   target={x:p.door.x,y:p.door.y+16};
+   if(!document.getElementById('s-town').classList.contains('active'))go('s-town');
+   toast('Marche jusqu’à '+b.fr);
+  };
+ });
+}
+
+/* ================= wire ================= */
+$('#planBtn').onclick=openPlan;
+$('#rBack').onclick=function(){go('s-town');resize();};
+$('#rAgain').onclick=function(){startSession(sess?sess.place:'mix');};
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){go(t.dataset.go);if(t.dataset.go==='s-town')setTimeout(resize,30);};});
+$('#editName').onclick=function(){
  const n=prompt('Ton prénom ?',S.name||'');
  if(n!==null){S.name=n.trim();save();renderProgress();toast('Bonjour '+(S.name||'toi'));}
 };
-$('#toggleVoice').onclick=()=>{S.voice=!S.voice;save();renderProgress();toast(S.voice?'Voix activée':'Voix désactivée');};
-$('#copyLink').onclick=async()=>{
+$('#toggleVoice').onclick=function(){S.voice=!S.voice;save();renderProgress();toast(S.voice?'Voix activée':'Voix désactivée');if(S.voice)speak('La voix est activée.');};
+$('#testVoice').onclick=function(){unlock();speak('Bonjour, bienvenue à Bâtir. Ta ville grandit en français.',true);};
+$('#copyLink').onclick=async function(){
  const url=location.href;
  try{await navigator.clipboard.writeText(url);toast('Lien copié');}
  catch(e){prompt('Copie ce lien :',url);}
 };
-$('#reset').onclick=()=>{
+$('#reset').onclick=function(){
  if(confirm('Effacer la ville et recommencer à zéro ?')){
   try{localStorage.removeItem(KEY);}catch(e){}
   location.reload();
  }
 };
+$('#vRetry').onclick=function(){hideVNote();A.tried=0;unlock();speak('Bonjour, bienvenue à Bâtir.',true);};
+$('#vSafari').onclick=function(){location.href='x-safari-'+location.href;};
+$('#vClose').onclick=hideVNote;
+$('#sheet').onclick=function(e){if(e.target.id==='sheet')closeSheet();};
 
-/* first run */
+/* ================= first run ================= */
 function firstRun(){
- openSheet(`<h3 class="serif">Bienvenue dans ta ville</h3>
-  <p>Cinq phrases par jour. Chaque bonne réponse rapporte des mots, et les mots construisent ta ville : le marché, l'école, la clinique, l'ambassade.</p>
-  <p style="margin-top:-6px">Five sentences a day. Words build the town.</p>
-  <div class="field"><label>Ton prénom (facultatif)</label>
-    <input type="text" id="introName" autocomplete="off" placeholder="Ton prénom"></div>
-  <button class="btn primary" id="startNow" style="width:100%;margin-top:14px">Commencer</button>`);
- $('#startNow').onclick=()=>{
+ openSheet('<h3 class="serif">Bienvenue dans ta ville</h3>'+
+  '<p>Tu marches dans la ville. Chaque lieu te pose cinq phrases : le marché, la boulangerie, le café, l’école, l’ambassade. Chaque bonne réponse rapporte des mots, et les mots construisent les bâtiments.</p>'+
+  '<p style="margin-top:-6px">Walk the town. Five sentences per place. Words build the buildings.</p>'+
+  '<div class="field"><label>Ton prénom (facultatif)</label><input type="text" id="introName" autocomplete="off" placeholder="Ton prénom"></div>'+
+  '<button class="btn primary" id="startNow" style="width:100%;margin-top:14px">Commencer</button>'+
+  '<p style="font-size:12.5px;margin:10px 0 0;text-align:center">Glisse le pouce en bas à gauche pour marcher.</p>');
+ $('#startNow').onclick=function(){
   const v=($('#introName').value||'').trim();
   if(v)S.name=v;
-  S.last=null;save();closeSheet();header();renderProgress();
-  setTimeout(()=>startSession('mix'),200);
+  if(!S.sessions)S.last=null;
+  save();closeSheet();header();renderProgress();
+  unlock();
+  setTimeout(function(){speak('Bienvenue à Bâtir. Marche jusqu’au marché.');},260);
+  const h=$('#hintWalk');if(h)h.classList.add('gone');
  };
 }
-header();renderTown();renderPlaces();renderProgress();
-if(!S.name && !S.sessions)firstRun();
+
+/* ================= boot ================= */
+renderTown();header();renderProgress();
+resize();
+requestAnimationFrame(function(t){lastT=t;loop(t);});
+if(!S.name&&!S.sessions)firstRun();
+
 </script>
 </body>
 </html>
